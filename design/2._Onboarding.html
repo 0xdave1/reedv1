@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REED — Onboarding</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a3267031b8e28290===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'recording': '#DC2626',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#012D1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B4332',
+        'light-on-primary-container': '#C1ECD4',
+        'light-secondary': '#526259',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E7DB',
+        'light-on-secondary-container': '#25342C',
+        'light-tertiary': '#401B1B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#5A302F',
+        'light-on-tertiary-container': '#FFDAD8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EEEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414844',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A5D0B9',
+        'dark-primary': '#A5D0B9',
+        'dark-on-primary': '#0E3727',
+        'dark-primary-container': '#1B4332',
+        'dark-on-primary-container': '#C1ECD4',
+        'dark-secondary': '#B9CBBF',
+        'dark-on-secondary': '#25342C',
+        'dark-secondary-container': '#3D4D44',
+        'dark-on-secondary-container': '#D5E7DB',
+        'dark-tertiary': '#F5B7B4',
+        'dark-on-tertiary': '#4C2524',
+        'dark-tertiary-container': '#5A302F',
+        'dark-on-tertiary-container': '#FFDAD8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#0C0F0D',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414844',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414844',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3F6653',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-screen flex flex-col justify-between px-xl py-2xl max-w-md mx-auto">
+
+    <!-- Top Bar: Brand + Skip -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <div class="w-7 h-7 rounded-sm bg-light-primary flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="6" y="7" width="20" height="3" rx="1" fill="#FFFFFF"></rect>
+            <rect x="6" y="14.5" width="14" height="3" rx="1" fill="#C1ECD4"></rect>
+            <rect x="6" y="22" width="18" height="3" rx="1" fill="#FFFFFF"></rect>
+          </svg>
+        </div>
+        <span class="font-headline text-title-md tracking-wider text-light-on-surface" data-design-text-token="title-md">REED</span>
+      </div>
+      <a href="../home/Home.html" class="px-sm py-xs rounded-sm font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">
+        <span data-design-text-token="label-lg">Skip</span>
+      </a>
+    </header>
+
+    <!-- Step 1 -->
+    <section id="step-1" class="flex flex-col gap-2xl my-auto py-xl">
+      <div class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-primary uppercase" data-design-text-token="mono-sm">01 · Prepare</span>
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">edit_note</span>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-lg flex flex-col gap-sm">
+          <div class="h-2.5 w-3/4 rounded-sm bg-light-on-surface"></div>
+          <div class="h-2 w-full rounded-sm bg-light-outline-variant"></div>
+          <div class="h-2 w-5/6 rounded-sm bg-light-outline-variant"></div>
+          <div class="h-2 w-2/3 rounded-sm bg-light-outline-variant"></div>
+        </div>
+        <div class="flex items-center justify-between pt-xs">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">185 words · 1m 15s</span>
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Autosaved</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-md">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">Your words. Your camera. Your flow.</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">Write or paste your script in seconds and speak naturally on camera without memorizing a single line.</p>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section id="step-2" hidden class="flex flex-col gap-2xl my-auto py-xl">
+      <div class="w-full rounded-md bg-dark-surface border border-dark-outline-variant p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-dark-primary uppercase" data-design-text-token="mono-sm">02 · Position</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">145 WPM</span>
+        </div>
+        <div class="border-l-2 border-accent pl-md py-xs flex flex-col gap-xs">
+          <p class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Keep your focus right beside the lens so every take feels direct and personal.</p>
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Upcoming lines stay softly visible below your active reading guide.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-md">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">Keep your eyes where they belong.</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">High-contrast typography and a focused reading band keep your gaze anchored near the camera lens.</p>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section id="step-3" hidden class="flex flex-col gap-xl my-auto py-xl">
+      <div class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-primary uppercase" data-design-text-token="mono-sm">03 · Perform</span>
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">videocam</span>
+        </div>
+        <div class="grid grid-cols-1 gap-sm">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-md flex items-start gap-md">
+            <span class="material-symbols-outlined text-[20px] text-light-primary mt-0.5" aria-hidden="true">tune</span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Tailored pacing &amp; typography</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Adjust 60–300 WPM, font weight, spacing, and countdown.</p>
+            </div>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-md flex items-start gap-md">
+            <span class="material-symbols-outlined text-[20px] text-light-primary mt-0.5" aria-hidden="true">layers</span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Built for your device</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Integrated camera studio on iOS; optional floating overlay over other camera apps on Android.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-md">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">Make every recording effortless.</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">Fine-tune reading speed, text appearance, and recording modes in seconds. On Android, you can grant overlay permission anytime from Studio.</p>
+      </div>
+    </section>
+
+    <!-- Footer: Progress Indicators + Primary CTA -->
+    <footer class="flex flex-col gap-lg pt-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-sm" role="tablist" aria-label="Onboarding steps">
+          <button type="button" onclick="showStep(1)" id="dot-1" aria-label="Step 1" class="h-2 w-6 rounded-full bg-light-primary transition-colors duration-state-change"></button>
+          <button type="button" onclick="showStep(2)" id="dot-2" aria-label="Step 2" class="h-2 w-2 rounded-full bg-light-outline-variant transition-colors duration-state-change"></button>
+          <button type="button" onclick="showStep(3)" id="dot-3" aria-label="Step 3" class="h-2 w-2 rounded-full bg-light-outline-variant transition-colors duration-state-change"></button>
+        </div>
+        <span id="step-counter" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1 / 3</span>
+      </div>
+
+      <button id="continue-btn" type="button" onclick="nextStep()" class="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+        <span data-design-text-token="label-lg">Continue</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </button>
+
+      <a id="get-started-btn" hidden href="../home/Home.html" class="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+        <span data-design-text-token="label-lg">Get started</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    let currentStep = 1;
+    function showStep(step) {
+      currentStep = step;
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('step-' + i).hidden = (i !== step);
+        const dot = document.getElementById('dot-' + i);
+        dot.className = (i === step)
+          ? 'h-2 w-6 rounded-full bg-light-primary transition-colors duration-state-change'
+          : 'h-2 w-2 rounded-full bg-light-outline-variant transition-colors duration-state-change';
+      }
+      document.getElementById('step-counter').textContent = step + ' / 3';
+      document.getElementById('continue-btn').hidden = (step === 3);
+      document.getElementById('get-started-btn').hidden = (step !== 3);
+    }
+    function nextStep() {
+      if (currentStep < 3) showStep(currentStep + 1);
+    }
+  </script>
+
+
+</body></html>

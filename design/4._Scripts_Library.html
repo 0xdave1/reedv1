@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REED — Your Scripts</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a3267031b8e28290===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'recording': '#DC2626',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#012D1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B4332',
+        'light-on-primary-container': '#C1ECD4',
+        'light-secondary': '#526259',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E7DB',
+        'light-on-secondary-container': '#25342C',
+        'light-tertiary': '#401B1B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#5A302F',
+        'light-on-tertiary-container': '#FFDAD8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EEEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414844',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A5D0B9',
+        'dark-primary': '#A5D0B9',
+        'dark-on-primary': '#0E3727',
+        'dark-primary-container': '#1B4332',
+        'dark-on-primary-container': '#C1ECD4',
+        'dark-secondary': '#B9CBBF',
+        'dark-on-secondary': '#25342C',
+        'dark-secondary-container': '#3D4D44',
+        'dark-on-secondary-container': '#D5E7DB',
+        'dark-tertiary': '#F5B7B4',
+        'dark-on-tertiary': '#4C2524',
+        'dark-tertiary-container': '#5A302F',
+        'dark-on-tertiary-container': '#FFDAD8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#0C0F0D',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414844',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414844',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3F6653',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+
+    <!-- Shared App Shell Header -->
+    <header class="flex items-center justify-between px-xl pt-xl pb-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded-sm bg-light-primary flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="6" y="7" width="20" height="3" rx="1" fill="#FFFFFF"></rect>
+            <rect x="6" y="14.5" width="14" height="3" rx="1" fill="#C1ECD4"></rect>
+            <rect x="6" y="22" width="18" height="3" rx="1" fill="#FFFFFF"></rect>
+          </svg>
+        </div>
+        <span class="font-headline text-title-md tracking-wider text-light-on-surface" data-design-text-token="title-md">REED</span>
+      </div>
+      <a href="../settings/Settings.html" aria-label="Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-xl pb-24 flex flex-col gap-lg">
+      <!-- Page Title & Create Action -->
+      <section class="flex items-center justify-between gap-md pt-xs">
+        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Your scripts</h1>
+        <a href="../script-editor/ScriptEditor.html" class="inline-flex items-center gap-xs px-md py-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">New script</span>
+        </a>
+      </section>
+
+      <!-- Search Input -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+        <span class="sr-only">Search scripts</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-md pointer-events-none">search</span>
+          <input id="search-input" oninput="filterScripts(this.value)" type="search" placeholder="Search scripts by title or keyword" class="w-full pl-3xl pr-md py-sm rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </div>
+      </label>
+
+      <!-- Organization & State Switcher -->
+      <div class="flex items-center justify-between gap-sm border-b border-light-outline-variant pb-sm">
+        <div class="flex items-center gap-sm">
+          <button type="button" onclick="setLibraryView(&#39;all&#39;)" id="tab-all" class="px-sm py-xs rounded-sm bg-light-surface-container text-light-on-surface font-label text-label-sm">All (6)</button>
+          <button type="button" onclick="setLibraryView(&#39;no-results&#39;)" id="tab-no-results" class="px-sm py-xs rounded-sm text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low">No results</button>
+          <button type="button" onclick="setLibraryView(&#39;empty&#39;)" id="tab-empty" class="px-sm py-xs rounded-sm text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low">Empty</button>
+        </div>
+      </div>
+
+      <!-- Script List -->
+      <section id="library-list" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">Recent</span>
+        </div>
+
+        <article class="script-item bg-light-surface-container-lowest border border-light-outline-variant rounded p-lg flex flex-col gap-xs relative" data-title="q4 product keynote">
+          <div class="flex items-start justify-between gap-md">
+            <a href="../teleprompter-setup/TeleprompterSetup.html" class="min-w-0 flex-1">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Q4 Product Keynote</h2>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums mt-xs" data-design-text-token="mono-sm">420 words · 2m 45s · Today</p>
+            </a>
+            <button type="button" onclick="toggleMenu(&#39;menu-1&#39;)" aria-label="Actions for Q4 Product Keynote" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <!-- Contextual Menu -->
+          <div id="menu-1" hidden class="absolute right-lg top-12 z-20 w-40 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-md py-xs">
+            <a href="../script-editor/ScriptEditor.html" class="flex items-center gap-sm px-md py-sm text-light-on-surface font-body text-body-md hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>Edit
+            </a>
+            <button type="button" onclick="toggleMenu(&#39;menu-1&#39;)" class="w-full flex items-center gap-sm px-md py-sm text-light-on-surface font-body text-body-md hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>Duplicate
+            </button>
+            <button type="button" onclick="openDeleteModal(&#39;Q4 Product Keynote&#39;)" class="w-full flex items-center gap-sm px-md py-sm text-light-error font-body text-body-md hover:bg-light-error-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>Delete
+            </button>
+          </div>
+        </article>
+
+        <article class="script-item bg-light-surface-container-lowest border border-light-outline-variant rounded p-lg flex items-start justify-between gap-md" data-title="weekly camera rig breakdown">
+          <a href="../teleprompter-setup/TeleprompterSetup.html" class="min-w-0 flex-1">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Weekly Camera Rig Breakdown</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums mt-xs" data-design-text-token="mono-sm">310 words · 2m 05s · Dec 21</p>
+          </a>
+          <button type="button" onclick="openDeleteModal(&#39;Weekly Camera Rig Breakdown&#39;)" aria-label="Actions for Weekly Camera Rig Breakdown" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+          </button>
+        </article>
+
+        <div class="flex items-center justify-between pt-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">Saved library</span>
+        </div>
+
+        <article class="script-item bg-light-surface-container-lowest border border-light-outline-variant rounded p-lg flex items-start justify-between gap-md" data-title="course module 03 pacing">
+          <a href="../teleprompter-setup/TeleprompterSetup.html" class="min-w-0 flex-1">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Course Module 03: Pacing</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums mt-xs" data-design-text-token="mono-sm">185 words · 1m 15s · Dec 18</p>
+          </a>
+          <button type="button" aria-label="Actions" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+          </button>
+        </article>
+
+        <article class="script-item bg-light-surface-container-lowest border border-light-outline-variant rounded p-lg flex items-start justify-between gap-md" data-title="investor update december">
+          <a href="../teleprompter-setup/TeleprompterSetup.html" class="min-w-0 flex-1">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Investor Update — December</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums mt-xs" data-design-text-token="mono-sm">540 words · 3m 40s · Dec 14</p>
+          </a>
+          <button type="button" aria-label="Actions" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+          </button>
+        </article>
+
+        <article class="script-item bg-light-surface-container-lowest border border-light-outline-variant rounded p-lg flex items-start justify-between gap-md" data-title="podcast intro episode 42">
+          <a href="../teleprompter-setup/TeleprompterSetup.html" class="min-w-0 flex-1">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Podcast Intro — Episode 42</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums mt-xs" data-design-text-token="mono-sm">120 words · 48s · Dec 09</p>
+          </a>
+          <button type="button" aria-label="Actions" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+          </button>
+        </article>
+
+        <article class="script-item bg-light-surface-container-lowest border border-light-outline-variant rounded p-lg flex items-start justify-between gap-md" data-title="design systems workshop welcome">
+          <a href="../teleprompter-setup/TeleprompterSetup.html" class="min-w-0 flex-1">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Design Systems Workshop Welcome</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums mt-xs" data-design-text-token="mono-sm">275 words · 1m 50s · Dec 02</p>
+          </a>
+          <button type="button" aria-label="Actions" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- No Search Results State -->
+      <section id="no-results-state" hidden class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-2xl flex flex-col items-center text-center gap-md mt-md">
+        <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">search_off</span>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">No matching scripts</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Try another keyword or clear your search filter.</p>
+        </div>
+        <button type="button" onclick="setLibraryView(&#39;all&#39;)" class="px-lg py-sm rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">
+          <span data-design-text-token="label-md">Clear search</span>
+        </button>
+      </section>
+
+      <!-- Empty Library State -->
+      <section id="empty-library-state" hidden class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-2xl flex flex-col items-center text-center gap-md mt-md">
+        <span class="material-symbols-outlined text-[28px] text-light-primary" aria-hidden="true">article</span>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Your library is empty</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Create a script to organize your talks, lessons, and video outlines.</p>
+        </div>
+        <a href="../script-editor/ScriptEditor.html" class="px-lg py-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">
+          <span data-design-text-token="label-md">Create new script</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <dialog id="delete-dialog" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="delete-title" aria-describedby="delete-desc" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-xl max-w-sm w-full shadow-lg backdrop:bg-light-on-surface/40">
+      <header class="mb-sm">
+        <h2 id="delete-title" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Delete script?</h2>
+      </header>
+      <p id="delete-desc" class="font-body text-body-md text-light-on-surface-variant mb-lg" data-design-text-token="body-md">This will permanently remove &#34;<span id="delete-script-name">Q4 Product Keynote</span>&#34; from your library.</p>
+      <footer class="flex items-center justify-end gap-sm">
+        <button type="button" onclick="document.getElementById(&#39;delete-dialog&#39;).close()" class="px-lg py-sm rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">
+          <span data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button type="button" onclick="document.getElementById(&#39;delete-dialog&#39;).close()" class="px-lg py-sm rounded-sm bg-light-error text-light-on-error font-label text-label-lg">
+          <span data-design-text-token="label-lg">Delete</span>
+        </button>
+      </footer>
+    </dialog>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-lg py-sm pb-lg z-30">
+      <div class="grid grid-cols-4 gap-xs">
+        <a href="../home/Home.html" class="flex flex-col items-center gap-1 py-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../scripts/Scripts.html" aria-current="page" class="flex flex-col items-center gap-1 py-xs text-light-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">article</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Scripts</span>
+        </a>
+        <a href="../teleprompter-setup/TeleprompterSetup.html" class="flex flex-col items-center gap-1 py-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">smart_display</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Studio</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex flex-col items-center gap-1 py-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    function toggleMenu(id) {
+      const el = document.getElementById(id);
+      el.hidden = !el.hidden;
+    }
+    function openDeleteModal(name) {
+      const menu = document.getElementById('menu-1');
+      if (menu) menu.hidden = true;
+      document.getElementById('delete-script-name').textContent = name;
+      document.getElementById('delete-dialog').showModal();
+    }
+    function setLibraryView(view) {
+      document.getElementById('library-list').hidden = (view !== 'all');
+      document.getElementById('no-results-state').hidden = (view !== 'no-results');
+      document.getElementById('empty-library-state').hidden = (view !== 'empty');
+      ['all', 'no-results', 'empty'].forEach(v => {
+        document.getElementById('tab-' + v).className = (v === view)
+          ? 'px-sm py-xs rounded-sm bg-light-surface-container text-light-on-surface font-label text-label-sm'
+          : 'px-sm py-xs rounded-sm text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low';
+      });
+    }
+    function filterScripts(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) { setLibraryView('all'); return; }
+      const items = document.querySelectorAll('.script-item');
+      let matches = 0;
+      items.forEach(item => {
+        const show = item.dataset.title.includes(q);
+        item.hidden = !show;
+        if (show) matches++;
+      });
+      document.getElementById('library-list').hidden = (matches === 0);
+      document.getElementById('no-results-state').hidden = (matches > 0);
+      document.getElementById('empty-library-state').hidden = true;
+    }
+  </script>
+
+
+</body></html>

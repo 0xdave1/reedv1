@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REED — iOS Camera Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a3267031b8e28290===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'recording': '#DC2626',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#012D1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B4332',
+        'light-on-primary-container': '#C1ECD4',
+        'light-secondary': '#526259',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E7DB',
+        'light-on-secondary-container': '#25342C',
+        'light-tertiary': '#401B1B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#5A302F',
+        'light-on-tertiary-container': '#FFDAD8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EEEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414844',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A5D0B9',
+        'dark-primary': '#A5D0B9',
+        'dark-on-primary': '#0E3727',
+        'dark-primary-container': '#1B4332',
+        'dark-on-primary-container': '#C1ECD4',
+        'dark-secondary': '#B9CBBF',
+        'dark-on-secondary': '#25342C',
+        'dark-secondary-container': '#3D4D44',
+        'dark-on-secondary-container': '#D5E7DB',
+        'dark-tertiary': '#F5B7B4',
+        'dark-on-tertiary': '#4C2524',
+        'dark-tertiary-container': '#5A302F',
+        'dark-on-tertiary-container': '#FFDAD8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#0C0F0D',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414844',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414844',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3F6653',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between max-w-md mx-auto relative overflow-hidden bg-dark-surface">
+
+    <!-- Live Camera Preview -->
+    <img id="camera-preview" src="https://lh3.googleusercontent.com/aida/ALJJyrDp9praC8kNwnAy5kSVcseAVHAgQVZJOinofGPFFF6cWjcsGfysozAjLrU_741bMkZbO2ATFPS4DIdV26KQ3EbesHnV7zwjRUcFzm10omcmklRKene2SoNdo3q2Wk8kqZP7JaKEZ8sfc-Zh9NHztdq0Tiz9A5Ll3OFJuefHrWXukVyPmMEnJhir2S4SohGOjW0dmc_830aZbNPuQTXozjL4nR7FIyIIrbAVXFE30syyYafRTQoQgGnSLQCLqG0TFJM" alt="Live iOS camera preview in REED Studio" class="absolute inset-0 w-full h-full object-cover" data-stitch-original-src="b9683779af2a4b97===../../images/creator_studio_portrait.jpg">
+    <div class="absolute inset-0 bg-gradient-to-b from-dark-surface/85 via-transparent to-dark-surface/80 pointer-events-none"></div>
+
+    <!-- Top Camera Bar + Script Overlay Near Lens -->
+    <header class="relative z-10 px-lg pt-lg flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <a href="../teleprompter-setup/TeleprompterSetup.html" aria-label="Close Camera Studio" class="w-9 h-9 inline-flex items-center justify-center rounded-sm bg-dark-surface/80 border border-dark-outline-variant text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </a>
+
+        <!-- Recording Status & Timer -->
+        <div id="rec-badge" class="px-md py-xs rounded-sm bg-dark-surface/85 border border-dark-outline-variant flex items-center gap-sm">
+          <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-recording"></span>
+          <span id="rec-timer" class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">00:42</span>
+        </div>
+
+        <button type="button" aria-label="Switch front or rear camera" class="w-9 h-9 inline-flex items-center justify-center rounded-sm bg-dark-surface/80 border border-dark-outline-variant text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cameraswitch</span>
+        </button>
+      </div>
+
+      <!-- State Switcher (Recording / Idle / Permission Denied) -->
+      <div class="flex items-center justify-center gap-xs">
+        <button type="button" onclick="setCamState(&#39;recording&#39;)" id="cam-rec" class="px-sm py-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Recording</button>
+        <button type="button" onclick="setCamState(&#39;idle&#39;)" id="cam-idle" class="px-sm py-xs rounded-sm bg-dark-surface/80 text-dark-on-surface-variant font-label text-label-sm">Ready</button>
+        <button type="button" onclick="setCamState(&#39;denied&#39;)" id="cam-denied" class="px-sm py-xs rounded-sm bg-dark-surface/80 text-dark-on-surface-variant font-label text-label-sm">Permission denied</button>
+      </div>
+
+      <!-- Script Overlay Positioned Near Camera Lens -->
+      <div id="lens-script" class="rounded-md bg-dark-surface/80 border border-dark-outline-variant px-lg py-md flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">145 WPM</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">iOS Camera Studio</span>
+        </div>
+        <div class="border-l-2 border-accent pl-md">
+          <p class="font-headline text-title-lg text-dark-on-surface leading-snug" data-design-text-token="title-lg">
+            First, we rebuilt our scrolling engine from the ground up so every word glides steadily.
+          </p>
+        </div>
+        <p class="font-body text-body-sm text-dark-on-surface-variant leading-snug" data-design-text-token="body-sm">
+          Second, we placed your script right beside the camera lens to eliminate eye drift.
+        </p>
+      </div>
+    </header>
+
+    <!-- Permission Denied State -->
+    <section id="cam-denied-card" hidden class="relative z-20 mx-lg my-auto rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-xl shadow-xl flex flex-col gap-md">
+      <div class="flex items-start gap-md">
+        <span class="material-symbols-outlined text-[24px] text-light-error mt-0.5" aria-hidden="true">videocam_off</span>
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Camera &amp; microphone access needed</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">REED needs camera and microphone permissions to record video alongside your script on iOS.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-sm">
+        <button type="button" onclick="setCamState(&#39;idle&#39;)" class="px-md py-sm rounded-sm border border-light-outline-variant text-light-on-surface font-label text-label-md">Cancel</button>
+        <button type="button" onclick="setCamState(&#39;recording&#39;)" class="px-lg py-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">Open iOS Settings</button>
+      </div>
+    </section>
+
+    <!-- Bottom Reading & Recording Controls -->
+    <footer class="relative z-10 px-xl pb-2xl pt-lg flex items-center justify-between">
+      <button type="button" aria-label="Pause script scrolling" class="w-11 h-11 rounded-sm bg-dark-surface/80 border border-dark-outline-variant flex items-center justify-center text-dark-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">pause</span>
+      </button>
+
+      <!-- Recording Shutter (Stop / Start) -->
+      <a id="stop-rec-btn" href="../recording-review/RecordingReview.html" aria-label="Stop recording and review" class="w-16 h-16 rounded-full border-4 border-dark-on-surface flex items-center justify-center">
+        <span class="w-6 h-6 rounded-sm bg-recording"></span>
+      </a>
+
+      <button id="start-rec-btn" hidden type="button" onclick="setCamState(&#39;recording&#39;)" aria-label="Start recording" class="w-16 h-16 rounded-full border-4 border-dark-on-surface flex items-center justify-center">
+        <span class="w-12 h-12 rounded-full bg-recording"></span>
+      </button>
+
+      <a href="../recording-review/RecordingReview.html" class="px-md py-sm rounded-sm bg-dark-surface/80 border border-dark-outline-variant font-label text-label-md text-dark-on-surface">
+        <span data-design-text-token="label-md">Review</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    function setCamState(state) {
+      document.getElementById('lens-script').hidden = (state === 'denied');
+      document.getElementById('cam-denied-card').hidden = (state !== 'denied');
+      document.getElementById('camera-preview').className = (state === 'denied')
+        ? 'hidden'
+        : 'absolute inset-0 w-full h-full object-cover';
+      document.getElementById('stop-rec-btn').hidden = (state !== 'recording');
+      document.getElementById('start-rec-btn').hidden = (state === 'recording');
+      document.getElementById('rec-timer').textContent = (state === 'recording') ? '00:42' : '00:00';
+      document.getElementById('rec-dot').className = (state === 'recording')
+        ? 'w-2.5 h-2.5 rounded-full bg-recording'
+        : 'w-2.5 h-2.5 rounded-full bg-dark-outline';
+
+      ['rec', 'idle', 'denied'].forEach(k => {
+        const map = { rec: 'recording', idle: 'idle', denied: 'denied' };
+        document.getElementById('cam-' + k).className = (map[k] === state)
+          ? 'px-sm py-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
+          : 'px-sm py-xs rounded-sm bg-dark-surface/80 text-dark-on-surface-variant font-label text-label-sm';
+      });
+    }
+  </script>
+
+
+</body></html>

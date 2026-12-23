@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REED — Script Editor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a3267031b8e28290===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'recording': '#DC2626',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#012D1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B4332',
+        'light-on-primary-container': '#C1ECD4',
+        'light-secondary': '#526259',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E7DB',
+        'light-on-secondary-container': '#25342C',
+        'light-tertiary': '#401B1B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#5A302F',
+        'light-on-tertiary-container': '#FFDAD8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EEEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414844',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A5D0B9',
+        'dark-primary': '#A5D0B9',
+        'dark-on-primary': '#0E3727',
+        'dark-primary-container': '#1B4332',
+        'dark-on-primary-container': '#C1ECD4',
+        'dark-secondary': '#B9CBBF',
+        'dark-on-secondary': '#25342C',
+        'dark-secondary-container': '#3D4D44',
+        'dark-on-secondary-container': '#D5E7DB',
+        'dark-tertiary': '#F5B7B4',
+        'dark-on-tertiary': '#4C2524',
+        'dark-tertiary-container': '#5A302F',
+        'dark-on-tertiary-container': '#FFDAD8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#0C0F0D',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414844',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414844',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3F6653',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="flex items-center justify-between px-xl pt-xl pb-md border-b border-light-outline-variant">
+      <a href="../scripts/Scripts.html" aria-label="Back to scripts" class="inline-flex items-center gap-xs text-light-on-surface hover:text-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Scripts</span>
+      </a>
+
+      <div class="flex items-center gap-sm">
+        <span id="autosave-status" class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Saved</span>
+        <button type="button" onclick="saveScript()" class="px-md py-xs rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <span data-design-text-token="label-md">Save</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Distraction-Free Writing Area -->
+    <main class="flex-1 flex flex-col px-xl pt-lg pb-lg gap-md">
+      <!-- Editable Script Title -->
+      <div>
+        <label for="script-title" class="sr-only">Script title</label>
+        <input id="script-title" type="text" value="Q4 Product Keynote" oninput="markDirty()" class="w-full bg-transparent border-0 p-0 font-headline text-headline-lg-mobile text-light-on-surface focus:ring-0 focus:outline-none" placeholder="Untitled script">
+      </div>
+
+      <!-- Subtle Metadata Bar -->
+      <div class="flex items-center justify-between border-b border-light-outline-variant pb-sm">
+        <span id="metrics" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">92 words · 38s read</span>
+        <a href="../teleprompter-setup/TeleprompterSetup.html" class="inline-flex items-center gap-xs font-label text-label-md text-light-primary hover:underline">
+          <span data-design-text-token="label-md">Prepare Studio</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <!-- Large Writing Canvas -->
+      <div class="flex-1 flex flex-col">
+        <label for="script-body" class="sr-only">Script content</label>
+        <textarea id="script-body" oninput="updateMetrics(); markDirty();" rows="16" class="w-full flex-1 bg-transparent border-0 p-0 resize-none font-body text-body-lg text-light-on-surface leading-relaxed focus:ring-0 focus:outline-none" placeholder="Start writing or paste your script...">Good morning everyone. Today we are sharing three milestones from our engineering team that change how creators record on mobile.
+
+First, we rebuilt our scrolling engine from the ground up so every word glides at a steady, predictable cadence.
+
+Second, we placed your script right beside the camera lens—eliminating eye drift so your delivery feels natural and direct.
+
+Finally, you can adjust your reading pace, font weight, and countdown in seconds before every take.</textarea>
+      </div>
+    </main>
+
+    <!-- Minimal Editor Utility Bar -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low px-xl py-md pb-lg flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <button type="button" onclick="pasteSample()" class="inline-flex items-center gap-xs px-md py-xs rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_paste</span>
+          <span data-design-text-token="label-md">Paste text</span>
+        </button>
+        <button type="button" onclick="clearFormatting()" class="inline-flex items-center gap-xs px-md py-xs rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_clear</span>
+          <span data-design-text-token="label-md">Clear formatting</span>
+        </button>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;unsaved-dialog&#39;).showModal()" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-error">
+        <span data-design-text-token="label-sm">Discard</span>
+      </button>
+    </footer>
+
+    <!-- Save Confirmation Toast -->
+    <div id="save-toast" hidden role="status" aria-live="polite" data-component-id="toast-success" data-component-type="toast" data-component-variant="success" class="fixed bottom-20 left-1/2 -translate-x-1/2 inline-flex items-center gap-md px-lg py-md rounded bg-light-inverse-surface text-light-inverse-on-surface shadow-md z-40">
+      <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">check_circle</span>
+      <span class="font-body text-body-md" data-design-text-token="body-md">Script saved</span>
+    </div>
+
+    <!-- Unsaved Changes Warning Dialog -->
+    <dialog id="unsaved-dialog" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="unsaved-title" aria-describedby="unsaved-desc" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-xl max-w-sm w-full shadow-lg backdrop:bg-light-on-surface/40">
+      <header class="mb-sm">
+        <h2 id="unsaved-title" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Discard unsaved changes?</h2>
+      </header>
+      <p id="unsaved-desc" class="font-body text-body-md text-light-on-surface-variant mb-lg" data-design-text-token="body-md">Your recent edits have not been saved and will be permanently lost if you leave now.</p>
+      <footer class="flex items-center justify-end gap-sm">
+        <button type="button" onclick="document.getElementById(&#39;unsaved-dialog&#39;).close()" class="px-lg py-sm rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">
+          <span data-design-text-token="label-lg">Keep editing</span>
+        </button>
+        <a href="../scripts/Scripts.html" class="px-lg py-sm rounded-sm bg-light-error text-light-on-error font-label text-label-lg">
+          <span data-design-text-token="label-lg">Discard</span>
+        </a>
+      </footer>
+    </dialog>
+  </div>
+
+  <script>
+    let isDirty = false;
+    function markDirty() {
+      isDirty = true;
+      document.getElementById('autosave-status').textContent = 'Editing...';
+    }
+    function updateMetrics() {
+      const text = document.getElementById('script-body').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const secs = Math.max(1, Math.round((words / 145) * 60));
+      const mins = Math.floor(secs / 60);
+      const rem = secs % 60;
+      const dur = mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
+      document.getElementById('metrics').textContent = `${words} words · ${dur} read`;
+    }
+    function saveScript() {
+      isDirty = false;
+      document.getElementById('autosave-status').textContent = 'Saved';
+      const toast = document.getElementById('save-toast');
+      toast.hidden = false;
+      setTimeout(() => { toast.hidden = true; }, 2200);
+    }
+    function pasteSample() {
+      const body = document.getElementById('script-body');
+      body.value += '\n\nThank you for watching—let us know what you think in the comments.';
+      updateMetrics();
+      markDirty();
+    }
+    function clearFormatting() {
+      const body = document.getElementById('script-body');
+      body.value = body.value.replace(/\r\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
+      updateMetrics();
+      saveScript();
+    }
+  </script>
+
+
+</body></html>
