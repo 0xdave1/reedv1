@@ -20,7 +20,7 @@ export function ScriptEditorScreen({
   const [title, setTitle] = useState(script.title);
   const [body, setBody] = useState(script.body);
   const [isDirty, setIsDirty] = useState(false);
-  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showDiscardModal, setShowDiscardModal] = useState(false);
 
   useEffect(() => {
@@ -42,32 +42,34 @@ export function ScriptEditorScreen({
   const words = countWords(body);
   const est = formatDuration(estimateSeconds(words, wpm));
 
+  function notify(message: string) {
+    setToastMessage(message);
+    window.setTimeout(() => setToastMessage((curr) => (curr === message ? null : curr)), 2400);
+  }
+
   function handleSave() {
     onSave(script.id, title, body);
     setIsDirty(false);
-    setShowToast(true);
-    window.setTimeout(() => setShowToast(false), 2200);
+    notify('Script saved');
   }
 
   async function handlePaste() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      notify('Clipboard unavailable — paste with Ctrl/Cmd+V');
+      return;
+    }
     try {
-      if (navigator.clipboard && navigator.clipboard.readText) {
-        const text = await navigator.clipboard.readText();
-        if (text && text.trim()) {
-          setBody((prev) => (prev.trim() ? `${prev.trim()}\n\n${text.trim()}` : text.trim()));
-          setIsDirty(true);
-          return;
-        }
+      const text = await navigator.clipboard.readText();
+      if (text && text.trim()) {
+        setBody((prev) => (prev.trim() ? `${prev.trim()}\n\n${text.trim()}` : text.trim()));
+        setIsDirty(true);
+        notify('Pasted from clipboard');
+      } else {
+        notify('Clipboard is empty');
       }
     } catch {
-      // Clipboard blocked in iframe — append realistic outro cue
+      notify('Clipboard access blocked — paste with Ctrl/Cmd+V');
     }
-    setBody((prev) =>
-      prev.trim()
-        ? `${prev.trim()}\n\nThank you for watching—let us know what you think in the comments.`
-        : 'Thank you for watching—let us know what you think in the comments.'
-    );
-    setIsDirty(true);
   }
 
   function handleClearFormatting() {
@@ -79,8 +81,7 @@ export function ScriptEditorScreen({
     setBody(cleaned);
     onSave(script.id, title, cleaned);
     setIsDirty(false);
-    setShowToast(true);
-    window.setTimeout(() => setShowToast(false), 2200);
+    notify('Formatting cleaned');
   }
 
   function handleBackAttempt() {
@@ -201,17 +202,17 @@ export function ScriptEditorScreen({
         </div>
       </footer>
 
-      {/* Save Confirmation Toast */}
-      {showToast && (
+      {/* Status Toast */}
+      {toastMessage && (
         <div
           role="status"
           aria-live="polite"
           className="fixed bottom-20 left-1/2 -translate-x-1/2 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-[6px] bg-light-inverse-surface text-light-inverse-on-surface shadow-lg z-40 animate-reed-enter"
         >
           <span className="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">
-            check_circle
+            info
           </span>
-          <span className="font-body text-[14px]">Script saved</span>
+          <span className="font-body text-[14px]">{toastMessage}</span>
         </div>
       )}
 

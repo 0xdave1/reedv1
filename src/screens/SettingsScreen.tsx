@@ -18,6 +18,7 @@ interface SettingsScreenProps {
   onUpdateSettings: (patch: Partial<StudioSettings>) => void;
   onNavigate: (screen: ScreenId) => void;
   onCreateScript: () => void;
+  onResetSettings: () => void;
 }
 
 const TEXT_COLOR_LABELS: Record<TextColorOption, string> = {
@@ -37,8 +38,10 @@ export function SettingsScreen({
   onUpdateSettings,
   onNavigate,
   onCreateScript,
+  onResetSettings,
 }: SettingsScreenProps) {
   const [infoModal, setInfoModal] = useState<'privacy' | 'help' | null>(null);
+  const [resetDone, setResetDone] = useState(false);
 
   return (
     <AppShell
@@ -346,9 +349,26 @@ export function SettingsScreen({
                   About REED
                 </span>
                 <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                  v2.4.0
+                  1.0.0
                 </span>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onResetSettings();
+                  setResetDone(true);
+                  window.setTimeout(() => setResetDone(false), 2000);
+                }}
+                className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
+              >
+                <span className="font-body text-[14px] text-light-on-surface dark:text-dark-on-surface">
+                  Reset preferences
+                </span>
+                <span className="font-label text-[12px] font-semibold text-light-primary dark:text-dark-primary">
+                  {resetDone ? 'Reset' : 'Restore defaults'}
+                </span>
+              </button>
 
               <button
                 type="button"

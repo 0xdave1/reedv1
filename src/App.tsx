@@ -92,7 +92,6 @@ export default function App() {
           onOpenStudio={handleOpenStudio}
           onDuplicateScript={store.duplicateScript}
           onDeleteScript={store.deleteScript}
-          onRestoreSamples={store.restoreSampleScripts}
         />
       );
 
@@ -137,6 +136,7 @@ export default function App() {
           onUpdateSettings={store.updateSettings}
           onUpdateProgress={store.updateScriptProgress}
           onNavigate={navigate}
+          onCreateScript={handleCreateScript}
         />
       );
 
@@ -147,6 +147,7 @@ export default function App() {
           settings={store.settings}
           onUpdateSettings={store.updateSettings}
           onNavigate={navigate}
+          onCreateScript={handleCreateScript}
         />
       );
 
@@ -157,6 +158,7 @@ export default function App() {
           settings={store.settings}
           onSaveTake={store.recordTake}
           onNavigate={navigate}
+          onCreateScript={handleCreateScript}
         />
       );
 
@@ -166,6 +168,7 @@ export default function App() {
           take={store.lastTake}
           script={store.activeScript}
           onNavigate={navigate}
+          onDeleteTake={store.clearLastTake}
         />
       );
 
@@ -176,6 +179,7 @@ export default function App() {
           onUpdateSettings={store.updateSettings}
           onNavigate={navigate}
           onCreateScript={handleCreateScript}
+          onResetSettings={store.resetSettings}
         />
       );
   }

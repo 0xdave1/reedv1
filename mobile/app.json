@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "REED",
+    "slug": "reed-teleprompter",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "reed",
+    "splash": {
+      "backgroundColor": "#F9FAF6",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.reed.teleprompter",
+      "infoPlist": {
+        "NSCameraUsageDescription": "REED uses the camera to preview and record video while you read your script.",
+        "NSMicrophoneUsageDescription": "REED uses the microphone to capture audio when recording videos.",
+        "NSPhotoLibraryAddUsageDescription": "REED saves your recorded video takes to your Photo Library.",
+        "NSPhotoLibraryUsageDescription": "REED accesses your Photo Library to store and review recorded takes."
+      }
+    },
+    "android": {
+      "package": "com.reed.teleprompter",
+      "permissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Allow REED to save recorded teleprompter videos to your gallery."
+        }
+      ]
+    ]
+  }
+}

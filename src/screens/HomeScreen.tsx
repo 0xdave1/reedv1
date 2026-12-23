@@ -24,12 +24,11 @@ export function HomeScreen({
   onDuplicateScript,
   onDeleteScript,
 }: HomeScreenProps) {
-  const [viewMode, setViewMode] = useState<'recent' | 'empty'>('recent');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const recentScripts = scripts.slice(0, 3);
-  const showEmpty = viewMode === 'empty' || scripts.length === 0;
+  const showEmpty = scripts.length === 0;
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -45,7 +44,7 @@ export function HomeScreen({
 
   const greetingHour = new Date().getHours();
   const greeting =
-    greetingHour < 12 ? 'Good morning, Maya' : greetingHour < 18 ? 'Good afternoon, Maya' : 'Good evening, Maya';
+    greetingHour < 12 ? 'Good morning' : greetingHour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
     <AppShell
@@ -95,34 +94,15 @@ export function HomeScreen({
             <h2 className="font-headline text-[20px] leading-[26px] font-semibold text-light-on-surface dark:text-dark-on-surface">
               Recent scripts
             </h2>
-            <div className="flex items-center gap-1" role="tablist" aria-label="Home scripts view">
+            {scripts.length > 0 && (
               <button
                 type="button"
-                role="tab"
-                aria-selected={viewMode === 'recent'}
-                onClick={() => setViewMode('recent')}
-                className={`px-2.5 py-1.5 min-h-[36px] rounded-[4px] font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  viewMode === 'recent'
-                    ? 'bg-light-surface-container text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container'
-                }`}
+                onClick={() => onNavigate('scripts')}
+                className="font-label text-[13px] font-semibold text-light-primary dark:text-dark-primary hover:underline whitespace-nowrap shrink-0"
               >
-                Recent
+                View all ({scripts.length})
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === 'empty'}
-                onClick={() => setViewMode('empty')}
-                className={`px-2.5 py-1.5 min-h-[36px] rounded-[4px] font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  viewMode === 'empty'
-                    ? 'bg-light-surface-container text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container'
-                }`}
-              >
-                First-time
-              </button>
-            </div>
+            )}
           </div>
 
           {!showEmpty ? (

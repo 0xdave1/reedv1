@@ -114,6 +114,38 @@ export function TeleprompterSetupScreen({
                     300
                   </span>
                 </div>
+                <div className="grid grid-cols-4 gap-1.5 pt-1">
+                  {[
+                    { label: 'Slow', wpm: 100 },
+                    { label: 'Normal', wpm: 160 },
+                    { label: 'Fast', wpm: 220 },
+                  ].map((preset) => {
+                    const active = settings.wpm === preset.wpm;
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => onUpdateSettings({ wpm: preset.wpm })}
+                        className={`py-1.5 rounded-[4px] border font-label text-[12px] font-semibold transition-colors ${
+                          active
+                            ? 'bg-light-primary border-light-primary text-light-on-primary dark:bg-dark-primary dark:border-dark-primary dark:text-dark-on-primary'
+                            : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high'
+                        }`}
+                      >
+                        {preset.label} · {preset.wpm}
+                      </button>
+                    );
+                  })}
+                  <div
+                    className={`py-1.5 rounded-[4px] border font-label text-[12px] font-semibold text-center ${
+                      settings.wpm !== 100 && settings.wpm !== 160 && settings.wpm !== 220
+                        ? 'bg-light-primary border-light-primary text-light-on-primary dark:bg-dark-primary dark:border-dark-primary dark:text-dark-on-primary'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                    }`}
+                  >
+                    Custom
+                  </div>
+                </div>
               </label>
 
               {/* Font Size & Weight */}

@@ -12,7 +12,6 @@ interface ScriptsLibraryScreenProps {
   onOpenStudio: (id: string) => void;
   onDuplicateScript: (id: string) => void;
   onDeleteScript: (id: string) => void;
-  onRestoreSamples: () => void;
 }
 
 export function ScriptsLibraryScreen({
@@ -24,10 +23,8 @@ export function ScriptsLibraryScreen({
   onOpenStudio,
   onDuplicateScript,
   onDeleteScript,
-  onRestoreSamples,
 }: ScriptsLibraryScreenProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewTab, setViewTab] = useState<'all' | 'no-results' | 'empty'>('all');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Script | null>(null);
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
@@ -53,9 +50,9 @@ export function ScriptsLibraryScreen({
   }, [scripts, searchQuery]);
 
   const activeView: 'list' | 'no-results' | 'empty' =
-    viewTab === 'empty' || scripts.length === 0
+    scripts.length === 0
       ? 'empty'
-      : viewTab === 'no-results' || (searchQuery.trim() && filtered.length === 0)
+      : searchQuery.trim() && filtered.length === 0
       ? 'no-results'
       : 'list';
 
@@ -171,50 +168,19 @@ export function ScriptsLibraryScreen({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              if (viewTab !== 'all') setViewTab('all');
-            }}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search scripts by title or keyword"
             className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-[4px] bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-[14px] placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary focus:outline-none"
           />
         </label>
 
-        {/* Organization & State Tabs */}
-        <div className="flex items-center gap-1 border-b border-light-outline-variant dark:border-dark-outline-variant pb-2.5">
-          <button
-            type="button"
-            onClick={() => setViewTab('all')}
-            className={`px-3 py-1.5 min-h-[36px] rounded-[4px] font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              viewTab === 'all' && !(searchQuery.trim() && filtered.length === 0)
-                ? 'bg-light-surface-container text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface'
-                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container'
-            }`}
-          >
-            All ({scripts.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewTab('no-results')}
-            className={`px-3 py-1.5 min-h-[36px] rounded-[4px] font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              viewTab === 'no-results'
-                ? 'bg-light-surface-container text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface'
-                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container'
-            }`}
-          >
-            No results
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewTab('empty')}
-            className={`px-3 py-1.5 min-h-[36px] rounded-[4px] font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              viewTab === 'empty'
-                ? 'bg-light-surface-container text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface'
-                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container'
-            }`}
-          >
-            Empty
-          </button>
+        {/* Library Count */}
+        <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2.5">
+          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            {searchQuery.trim()
+              ? `${filtered.length} of ${scripts.length} scripts`
+              : `${scripts.length} ${scripts.length === 1 ? 'script' : 'scripts'}`}
+          </span>
         </div>
 
         {/* Content */}
@@ -262,10 +228,7 @@ export function ScriptsLibraryScreen({
             </div>
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setViewTab('all');
-              }}
+              onClick={() => setSearchQuery('')}
               className="min-h-[42px] px-4 py-2 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold"
             >
               Clear search
@@ -297,18 +260,6 @@ export function ScriptsLibraryScreen({
               >
                 Create new script
               </button>
-              {scripts.length === 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onRestoreSamples();
-                    setViewTab('all');
-                  }}
-                  className="min-h-[42px] px-4 py-2 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold"
-                >
-                  Restore sample scripts
-                </button>
-              )}
             </div>
           </section>
         )}

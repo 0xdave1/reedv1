@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ANDROID_CAMERA_SCENE } from '../data/seedScripts';
 import type { ScreenId, Script, StudioSettings } from '../types/reed';
 
 interface AndroidFloatingScreenProps {
@@ -7,38 +6,89 @@ interface AndroidFloatingScreenProps {
   settings: StudioSettings;
   onUpdateSettings: (patch: Partial<StudioSettings>) => void;
   onNavigate: (screen: ScreenId) => void;
+  onCreateScript: () => void;
 }
-
-type OverlayMode = 'expanded' | 'minimized' | 'permission';
 
 export function AndroidFloatingScreen({
   script,
   settings,
   onUpdateSettings,
   onNavigate,
+  onCreateScript,
 }: AndroidFloatingScreenProps) {
-  const [mode, setMode] = useState<OverlayMode>('expanded');
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [imgFailed, setImgFailed] = useState(false);
+  const [minimized, setMinimized] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [lineIdx, setLineIdx] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const dragStartRef = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
 
   const lines = useMemo(() => {
-    const raw =
-      script?.body?.trim() ||
-      'First, we rebuilt our scrolling engine from the ground up so every word glides steadily.\n\nSecond, we placed your script right beside the camera lens to eliminate eye drift.\n\nFinally, adjust opacity and drag the overlay anywhere over your camera app.';
+    const raw = script?.body?.trim() ?? '';
+    if (!raw) return [];
     return raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
   }, [script]);
 
+  const hasScript = lines.length > 0;
+
   useEffect(() => {
-    if (!isPlaying || mode !== 'expanded') return;
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isPlaying || minimized || !hasScript) return;
     const msPerLine = Math.max(2200, Math.round((24 / settings.wpm) * 60_000));
     const t = window.setInterval(() => {
       setLineIdx((prev) => (prev + 1) % lines.length);
     }, msPerLine);
     return () => window.clearInterval(t);
-  }, [isPlaying, mode, settings.wpm, lines.length]);
+  }, [isPlaying, minimized, hasScript, settings.wpm, lines.length]);
+
+  async function toggleCameraPreview() {
+    if (cameraActive) {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+      setCameraActive(false);
+      setCameraError(null);
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError('Camera preview is unavailable in this browser.');
+      return;
+    }
+
+    try {
+      setCameraError(null);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => undefined);
+      }
+      setCameraActive(true);
+    } catch {
+      setCameraActive(false);
+      setCameraError('Camera permission denied or no camera detected.');
+    }
+  }
 
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -60,27 +110,26 @@ export function AndroidFloatingScreen({
   }
 
   const currentLine = lines[lineIdx] ?? '';
-  const nextLine = lines[(lineIdx + 1) % lines.length] ?? '';
+  const nextLine = lines.length > 1 ? lines[(lineIdx + 1) % lines.length] : '';
 
   return (
     <div className="min-h-screen w-full bg-[#0C0F0D] flex items-center justify-center">
       <div className="min-h-screen w-full max-w-md relative overflow-hidden bg-dark-surface flex flex-col justify-between shadow-2xl">
-        {/* Host Camera App Viewfinder Background */}
-        {!imgFailed ? (
-          <img
-            src={ANDROID_CAMERA_SCENE}
-            alt="Smartphone camera viewfinder behind the REED floating overlay"
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-b from-[#2A332D] via-[#1C211E] to-[#121412]" />
+        {/* Optional Real Camera Preview Background */}
+        <video
+          ref={videoRef}
+          muted
+          playsInline
+          className={`absolute inset-0 w-full h-full object-cover scale-x-[-1] ${
+            cameraActive ? 'block' : 'hidden'
+          }`}
+        />
+        {cameraActive && (
+          <div className="absolute inset-0 bg-dark-surface/25 pointer-events-none" />
         )}
-        <div className="absolute inset-0 bg-dark-surface/25 pointer-events-none" />
 
-        {/* Top Platform Indicator + State Switcher */}
-        <header className="relative z-10 px-4 pt-5 flex flex-wrap items-center justify-between gap-2">
+        {/* Top Bar */}
+        <header className="relative z-10 px-4 pt-5 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onNavigate('setup')}
@@ -89,29 +138,23 @@ export function AndroidFloatingScreen({
             <span className="material-symbols-outlined text-[15px] text-dark-primary" aria-hidden="true">
               arrow_back
             </span>
-            <span className="font-label text-[12px] font-semibold">Android</span>
+            <span className="font-label text-[12px] font-semibold">Setup</span>
           </button>
 
-          <div className="flex items-center gap-0.5 bg-dark-surface/85 border border-dark-outline-variant rounded-[4px] p-0.5">
-            {(['expanded', 'minimized', 'permission'] as OverlayMode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={`px-2.5 py-1 rounded-[3px] font-label text-[12px] font-semibold transition-colors whitespace-nowrap ${
-                  mode === m
-                    ? 'bg-dark-primary text-dark-on-primary'
-                    : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-                }`}
-              >
-                {m.charAt(0).toUpperCase() + m.slice(1)}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => void toggleCameraPreview()}
+            className="px-3 py-1.5 rounded-[4px] bg-dark-surface/85 border border-dark-outline-variant flex items-center gap-1.5 text-dark-on-surface font-label text-[12px] font-semibold hover:bg-dark-surface"
+          >
+            <span className="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">
+              {cameraActive ? 'videocam_off' : 'videocam'}
+            </span>
+            <span>{cameraActive ? 'Hide camera' : 'Enable camera'}</span>
+          </button>
         </header>
 
-        {/* Floating Teleprompter Overlay (Expanded & Draggable) */}
-        {mode === 'expanded' && (
+        {/* Draggable Floating Window (Web Preview of Android Overlay) */}
+        {!minimized ? (
           <section
             style={{
               transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
@@ -138,7 +181,7 @@ export function AndroidFloatingScreen({
                 <button
                   type="button"
                   aria-label="Minimize overlay"
-                  onClick={() => setMode('minimized')}
+                  onClick={() => setMinimized(true)}
                   className="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-dark-on-surface hover:bg-dark-surface-container-high"
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">minimize</span>
@@ -154,26 +197,44 @@ export function AndroidFloatingScreen({
               </div>
             </div>
 
-            {/* Transparent Script Window */}
+            {/* Script Content or Empty State */}
             <div className="px-4 py-3.5 flex flex-col gap-2.5">
-              <div className="rounded-[6px] bg-dark-surface/60 border border-accent/60 px-3 py-2.5">
-                <p className="font-headline text-[18px] leading-[25px] font-semibold text-dark-on-surface">
-                  {currentLine}
-                </p>
-              </div>
-              {nextLine && (
-                <p className="font-body text-[14px] leading-[20px] text-dark-on-surface-variant px-1">
-                  {nextLine}
-                </p>
+              {hasScript ? (
+                <>
+                  <div className="rounded-[6px] bg-dark-surface/60 border border-accent/60 px-3 py-2.5">
+                    <p className="font-headline text-[18px] leading-[25px] font-semibold text-dark-on-surface">
+                      {currentLine}
+                    </p>
+                  </div>
+                  {nextLine && (
+                    <p className="font-body text-[14px] leading-[20px] text-dark-on-surface-variant px-1">
+                      {nextLine}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <div className="py-4 flex flex-col items-center text-center gap-2.5">
+                  <p className="font-body text-[14px] text-dark-on-surface-variant">
+                    No script loaded yet. Create or select a script to preview overlay scrolling.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onCreateScript}
+                    className="min-h-[38px] px-4 py-1.5 rounded-[4px] bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold"
+                  >
+                    Create script
+                  </button>
+                </div>
               )}
             </div>
 
-            {/* Compact Overlay Playback Bar + Opacity Slider */}
+            {/* Compact Playback & Opacity Controls */}
             <div className="flex items-center justify-between gap-3 px-3 py-2.5 border-t border-dark-outline-variant/80">
               <button
                 type="button"
+                disabled={!hasScript}
                 onClick={() => setIsPlaying((p) => !p)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold shrink-0"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold shrink-0 disabled:opacity-40"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   {isPlaying ? 'pause' : 'play_arrow'}
@@ -207,10 +268,7 @@ export function AndroidFloatingScreen({
               </button>
             </div>
           </section>
-        )}
-
-        {/* Minimized Floating Bar */}
-        {mode === 'minimized' && (
+        ) : (
           <section className="relative z-20 mx-4 mt-5 mb-auto flex justify-end">
             <div className="inline-flex items-center gap-2.5 px-3 py-2 rounded-[10px] bg-dark-surface/90 border border-dark-outline-variant shadow-xl backdrop-blur-sm">
               <span className="font-mono text-[12px] text-dark-on-surface tabular-nums">
@@ -219,7 +277,7 @@ export function AndroidFloatingScreen({
               <button
                 type="button"
                 aria-label="Expand overlay"
-                onClick={() => setMode('expanded')}
+                onClick={() => setMinimized(false)}
                 className="w-8 h-8 inline-flex items-center justify-center rounded-[4px] bg-dark-surface-container-high text-dark-on-surface"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_full</span>
@@ -236,67 +294,16 @@ export function AndroidFloatingScreen({
           </section>
         )}
 
-        {/* Permission Required State */}
-        {mode === 'permission' && (
-          <section className="relative z-20 mx-4 my-auto rounded-[12px] bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-5 shadow-xl flex flex-col gap-4">
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-[24px] text-light-primary mt-0.5" aria-hidden="true">
-                layers
-              </span>
-              <div className="flex flex-col gap-1">
-                <h1 className="font-title text-[17px] font-semibold text-light-on-surface">
-                  Overlay permission required
-                </h1>
-                <p className="font-body text-[14px] text-light-on-surface-variant">
-                  Android needs &ldquo;Display over other apps&rdquo; enabled so REED can float your script above your camera app.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setMode('expanded')}
-                className="min-h-[40px] px-4 py-2 rounded-[4px] border border-light-outline-variant text-light-on-surface font-label text-[13px] font-semibold"
-              >
-                Preview
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('expanded')}
-                className="min-h-[40px] px-4 py-2 rounded-[4px] bg-light-primary text-light-on-primary font-label text-[13px] font-semibold"
-              >
-                Open Android Settings
-              </button>
-            </div>
-          </section>
-        )}
-
-        {/* Host Camera Shutter Chrome (Visual Context Only) */}
-        <footer className="relative z-10 px-5 pb-8 pt-4 flex flex-col items-center gap-4">
-          <div className="flex items-center gap-5 px-4 py-1.5 rounded-full bg-dark-surface/75 backdrop-blur-sm">
-            <span className="font-label text-[11px] font-semibold text-dark-on-surface-variant">PHOTO</span>
-            <span className="font-label text-[11px] font-semibold text-dark-primary">VIDEO</span>
-            <span className="font-label text-[11px] font-semibold text-dark-on-surface-variant">PORTRAIT</span>
-          </div>
-          <div className="w-full flex items-center justify-around">
-            <div className="w-11 h-11 rounded-[6px] bg-dark-surface/75 border border-dark-outline-variant" />
-            <button
-              type="button"
-              aria-label="Open iOS Camera Studio to record"
-              onClick={() => onNavigate('ios-camera')}
-              className="w-16 h-16 rounded-full border-4 border-dark-on-surface flex items-center justify-center active:scale-95 transition-transform"
-            >
-              <span className="w-12 h-12 rounded-full bg-recording" />
-            </button>
-            <button
-              type="button"
-              aria-label="Switch camera mode"
-              onClick={() => onNavigate('ios-camera')}
-              className="w-11 h-11 rounded-full bg-dark-surface/75 border border-dark-outline-variant flex items-center justify-center text-dark-on-surface"
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">cameraswitch</span>
-            </button>
-          </div>
+        {/* Honest Platform Note */}
+        <footer className="relative z-10 px-5 pb-7 pt-3 flex flex-col gap-2">
+          {cameraError && (
+            <p className="font-body text-[12px] text-center text-[#F6B756] bg-dark-surface/85 border border-dark-outline-variant rounded-[6px] px-3 py-2">
+              {cameraError}
+            </p>
+          )}
+          <p className="font-body text-[12px] text-center text-dark-on-surface-variant bg-dark-surface/80 border border-dark-outline-variant rounded-[6px] px-3 py-2">
+            System-wide floating overlay over other camera apps requires the native Android build (SYSTEM_ALERT_WINDOW).
+          </p>
         </footer>
       </div>
     </div>

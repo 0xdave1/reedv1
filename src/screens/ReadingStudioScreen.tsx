@@ -8,6 +8,7 @@ interface ReadingStudioScreenProps {
   onUpdateSettings: (patch: Partial<StudioSettings>) => void;
   onUpdateProgress: (scriptId: string, progress: number) => void;
   onNavigate: (screen: ScreenId) => void;
+  onCreateScript: () => void;
 }
 
 type StudioState = 'ready' | 'countdown' | 'playing' | 'paused' | 'completed';
@@ -24,6 +25,7 @@ export function ReadingStudioScreen({
   onUpdateSettings,
   onUpdateProgress,
   onNavigate,
+  onCreateScript,
 }: ReadingStudioScreenProps) {
   const [studioState, setStudioState] = useState<StudioState>('ready');
   const [showControls, setShowControls] = useState(true);
@@ -34,18 +36,17 @@ export function ReadingStudioScreen({
   const [elapsedSec, setElapsedSec] = useState(0);
 
   const paragraphs = useMemo(() => {
-    const raw =
-      script?.body?.trim() ||
-      'Good morning everyone. Today we are sharing three milestones from our engineering team.\n\nFirst, we rebuilt our scrolling engine from the ground up so every word glides at a steady, predictable cadence.\n\nSecond, we placed your script right beside the camera lens—eliminating eye drift so your delivery feels natural and direct.\n\nFinally, you can adjust your reading pace, font weight, and countdown in seconds before every take.';
+    const raw = script?.body?.trim() ?? '';
+    if (!raw) return [];
     return raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
   }, [script]);
 
+  const hasScriptContent = paragraphs.length > 0;
   const totalWords = useMemo(() => countWords(paragraphs.join(' ')), [paragraphs]);
   const estimatedTotalSec = Math.max(4, estimateSeconds(totalWords, settings.wpm));
-  const activeParagraphIdx = Math.min(
-    paragraphs.length - 1,
-    Math.floor(progress * paragraphs.length)
-  );
+  const activeParagraphIdx = hasScriptContent
+    ? Math.min(paragraphs.length - 1, Math.floor(progress * paragraphs.length))
+    : 0;
 
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
@@ -128,6 +129,7 @@ export function ReadingStudioScreen({
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.code === 'Space') {
         e.preventDefault();
+        if (!hasScriptContent) return;
         setStudioState((curr) => (curr === 'playing' ? 'paused' : 'playing'));
       } else if (e.key === 'r' || e.key === 'R') {
         setProgress(0);
@@ -145,9 +147,10 @@ export function ReadingStudioScreen({
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [onNavigate, onUpdateSettings, settings.wpm]);
+  }, [onNavigate, onUpdateSettings, settings.wpm, hasScriptContent]);
 
   function handlePlayPause() {
+    if (!hasScriptContent) return;
     if (studioState === 'playing') {
       setStudioState('paused');
     } else if (studioState === 'completed') {
@@ -231,41 +234,53 @@ export function ReadingStudioScreen({
         </div>
       </div>
 
-      {/* State Switcher Strip (mirrors Stitch inspection bar) */}
-      <div className="w-full max-w-md lg:max-w-4xl mx-auto px-5 lg:px-8 pt-3 flex items-center gap-1 overflow-x-auto no-scrollbar">
-        {(['ready', 'countdown', 'playing', 'paused', 'completed'] as StudioState[]).map((state) => (
-          <button
-            key={state}
-            type="button"
-            onClick={() => {
-              if (state === 'completed') setProgress(1);
-              if (state === 'ready') setProgress(0);
-              setStudioState(state);
-            }}
-            className={`px-3 py-1.5 min-h-[34px] rounded-[4px] font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              studioState === state
-                ? 'bg-dark-surface-container-high text-dark-on-surface'
-                : 'text-dark-on-surface-variant hover:bg-dark-surface-container'
-            }`}
-          >
-            {state.charAt(0).toUpperCase() + state.slice(1)}
-          </button>
-        ))}
-      </div>
-
       {/* Main Teleprompter Reading Canvas */}
       <main
-        className="flex-1 w-full mx-auto flex flex-col justify-center px-5 lg:px-8 py-8 cursor-pointer overflow-hidden"
+        className={`flex-1 w-full mx-auto flex flex-col justify-center px-5 lg:px-8 py-8 overflow-hidden ${
+          hasScriptContent ? 'cursor-pointer' : ''
+        }`}
         style={{
           maxWidth: `${Math.max(380, Math.round(920 * (settings.readingWidth / 100)))}px`,
         }}
         onClick={() => {
-          if (studioState === 'playing' || studioState === 'paused' || studioState === 'ready') {
+          if (hasScriptContent && (studioState === 'playing' || studioState === 'paused' || studioState === 'ready')) {
             handlePlayPause();
           }
         }}
       >
-        {studioState === 'countdown' && (
+        {!hasScriptContent && (
+          <div className="flex flex-col items-center justify-center text-center gap-4 py-12">
+            <div className="w-12 h-12 rounded-[6px] bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-primary">
+              <span className="material-symbols-outlined text-[24px]" aria-hidden="true">description</span>
+            </div>
+            <div className="flex flex-col gap-1 max-w-sm">
+              <h1 className="font-headline text-[20px] font-semibold text-dark-on-surface">
+                No script loaded
+              </h1>
+              <p className="font-body text-[14px] text-dark-on-surface-variant">
+                Write or select a script with text before starting the teleprompter.
+              </p>
+            </div>
+            <div className="flex items-center gap-2.5 flex-wrap justify-center">
+              <button
+                type="button"
+                onClick={onCreateScript}
+                className="min-h-[44px] px-5 py-2.5 rounded-[4px] bg-dark-primary text-dark-on-primary font-label text-[14px] font-semibold"
+              >
+                Create script
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate(script ? 'editor' : 'scripts')}
+                className="min-h-[44px] px-5 py-2.5 rounded-[4px] border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-[14px] font-semibold"
+              >
+                {script ? 'Edit script' : 'Open library'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {hasScriptContent && studioState === 'countdown' && (
           <div className="flex flex-col items-center justify-center text-center gap-3 py-12 animate-reed-enter">
             <span className="font-label text-[12px] font-semibold text-dark-on-surface-variant tracking-[0.14em] uppercase">
               Starting in
@@ -279,7 +294,7 @@ export function ReadingStudioScreen({
           </div>
         )}
 
-        {studioState === 'completed' && (
+        {hasScriptContent && studioState === 'completed' && (
           <div
             className="flex flex-col items-center justify-center text-center gap-5 py-12 animate-reed-enter"
             onClick={(e) => e.stopPropagation()}
@@ -314,7 +329,7 @@ export function ReadingStudioScreen({
           </div>
         )}
 
-        {studioState !== 'countdown' && studioState !== 'completed' && (
+        {hasScriptContent && studioState !== 'countdown' && studioState !== 'completed' && (
           <div
             className={`flex flex-col gap-6 transition-transform duration-300 ease-out ${alignClass}`}
             style={{
@@ -427,8 +442,9 @@ export function ReadingStudioScreen({
           <button
             type="button"
             onClick={handlePlayPause}
+            disabled={!hasScriptContent}
             aria-label={studioState === 'playing' ? 'Pause' : 'Play'}
-            className="min-h-[44px] inline-flex items-center gap-2 px-7 py-2 rounded-[4px] bg-dark-primary text-dark-on-primary font-label text-[14px] font-semibold transition-colors hover:bg-dark-on-primary-container"
+            className="min-h-[44px] inline-flex items-center gap-2 px-7 py-2 rounded-[4px] bg-dark-primary text-dark-on-primary font-label text-[14px] font-semibold transition-colors hover:bg-dark-on-primary-container disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
               {studioState === 'playing' ? 'pause' : 'play_arrow'}

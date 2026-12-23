@@ -1,13 +1,13 @@
 import { useEffect, useState, useCallback } from 'react';
-import { DEFAULT_SETTINGS, SEED_SCRIPTS } from '../data/seedScripts';
+import { DEFAULT_SETTINGS } from './defaults';
 import type { RecordingTake, Script, StudioSettings } from '../types/reed';
 
 const STORAGE_KEYS = {
-  scripts: 'reed_scripts_v1',
-  settings: 'reed_settings_v1',
-  activeScriptId: 'reed_active_script_v1',
-  onboarded: 'reed_onboarded_v1',
-  takeCount: 'reed_take_count_v1',
+  scripts: 'reed_scripts_v2',
+  settings: 'reed_settings_v2',
+  activeScriptId: 'reed_active_script_v2',
+  onboarded: 'reed_onboarded_v2',
+  takeCount: 'reed_take_count_v2',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -22,14 +22,14 @@ function readStorage<T>(key: string, fallback: T): T {
 
 export function useReedStore() {
   const [scripts, setScripts] = useState<Script[]>(() =>
-    readStorage<Script[]>(STORAGE_KEYS.scripts, SEED_SCRIPTS)
+    readStorage<Script[]>(STORAGE_KEYS.scripts, [])
   );
   const [settings, setSettings] = useState<StudioSettings>(() => ({
     ...DEFAULT_SETTINGS,
     ...readStorage<Partial<StudioSettings>>(STORAGE_KEYS.settings, {}),
   }));
-  const [activeScriptId, setActiveScriptId] = useState<string>(() =>
-    readStorage<string>(STORAGE_KEYS.activeScriptId, SEED_SCRIPTS[0].id)
+  const [activeScriptId, setActiveScriptId] = useState<string | null>(() =>
+    readStorage<string | null>(STORAGE_KEYS.activeScriptId, null)
   );
   const [hasOnboarded, setHasOnboarded] = useState<boolean>(() =>
     readStorage<boolean>(STORAGE_KEYS.onboarded, false)
@@ -79,7 +79,6 @@ export function useReedStore() {
     }
   }, [takeCount]);
 
-  // Apply dark mode class when user toggles Appearance in Settings
   useEffect(() => {
     const root = document.documentElement;
     if (settings.appearance === 'dark') {
@@ -95,9 +94,13 @@ export function useReedStore() {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const resetSettings = useCallback(() => {
+    setSettings(DEFAULT_SETTINGS);
+  }, []);
+
   const createScript = useCallback((): Script => {
     const newScript: Script = {
-      id: `script-${Date.now()}`,
+      id: `script-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: 'Untitled script',
       body: '',
       updatedAtLabel: 'Just now',
@@ -113,32 +116,19 @@ export function useReedStore() {
   const saveScript = useCallback((id: string, title: string, body: string) => {
     setScripts((prev) => {
       const exists = prev.some((s) => s.id === id);
+      const updatedEntry: Script = {
+        id,
+        title: title.trim() || 'Untitled script',
+        body,
+        updatedAtLabel: 'Today',
+        updatedAtTs: Date.now(),
+        isRecent: true,
+        lastProgress: prev.find((s) => s.id === id)?.lastProgress ?? 0,
+      };
       if (!exists) {
-        return [
-          {
-            id,
-            title: title.trim() || 'Untitled script',
-            body,
-            updatedAtLabel: 'Today',
-            updatedAtTs: Date.now(),
-            isRecent: true,
-            lastProgress: 0,
-          },
-          ...prev,
-        ];
+        return [updatedEntry, ...prev];
       }
-      return prev.map((s) =>
-        s.id === id
-          ? {
-              ...s,
-              title: title.trim() || 'Untitled script',
-              body,
-              updatedAtLabel: 'Today',
-              updatedAtTs: Date.now(),
-              isRecent: true,
-            }
-          : s
-      );
+      return prev.map((s) => (s.id === id ? updatedEntry : s));
     });
   }, []);
 
@@ -159,7 +149,7 @@ export function useReedStore() {
       if (!target) return prev;
       const copy: Script = {
         ...target,
-        id: `script-${Date.now()}`,
+        id: `script-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title: `${target.title} (Copy)`,
         updatedAtLabel: 'Just now',
         updatedAtTs: Date.now(),
@@ -175,12 +165,10 @@ export function useReedStore() {
   const deleteScript = useCallback((id: string) => {
     setScripts((prev) => {
       const filtered = prev.filter((s) => s.id !== id);
-      if (activeScriptId === id && filtered.length > 0) {
-        setActiveScriptId(filtered[0].id);
-      }
+      setActiveScriptId((curr) => (curr === id ? (filtered[0]?.id ?? null) : curr));
       return filtered;
     });
-  }, [activeScriptId]);
+  }, []);
 
   const recordTake = useCallback(
     (take: Omit<RecordingTake, 'id' | 'takeNumber' | 'createdAt'>) => {
@@ -203,9 +191,13 @@ export function useReedStore() {
     [takeCount]
   );
 
-  const restoreSampleScripts = useCallback(() => {
-    setScripts(SEED_SCRIPTS);
-    setActiveScriptId(SEED_SCRIPTS[0].id);
+  const clearLastTake = useCallback(() => {
+    setLastTake((prev) => {
+      if (prev?.videoUrl && prev.videoUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(prev.videoUrl);
+      }
+      return null;
+    });
   }, []);
 
   return {
@@ -215,15 +207,16 @@ export function useReedStore() {
     setActiveScriptId,
     settings,
     updateSettings,
+    resetSettings,
     hasOnboarded,
     setHasOnboarded,
     lastTake,
     recordTake,
+    clearLastTake,
     createScript,
     saveScript,
     updateScriptProgress,
     duplicateScript,
     deleteScript,
-    restoreSampleScripts,
   };
 }
