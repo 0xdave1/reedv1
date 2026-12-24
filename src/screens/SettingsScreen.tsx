@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { ToggleSwitch } from '../components/ToggleSwitch';
+import { useFirebaseAuth } from '../firebase/FirebaseAuthContext';
+import type { SyncStatus } from '../store/useReedStore';
 import type {
   CountdownOption,
   FontFamilyOption,
@@ -19,6 +21,9 @@ interface SettingsScreenProps {
   onNavigate: (screen: ScreenId) => void;
   onCreateScript: () => void;
   onResetSettings: () => void;
+  syncStatus: SyncStatus;
+  syncError: string | null;
+  quotaUrl: string | null;
 }
 
 const TEXT_COLOR_LABELS: Record<TextColorOption, string> = {
@@ -39,9 +44,22 @@ export function SettingsScreen({
   onNavigate,
   onCreateScript,
   onResetSettings,
+  syncStatus,
+  syncError,
+  quotaUrl,
 }: SettingsScreenProps) {
+  const { user, isSigningIn, authError, signInWithGoogle, signOutUser } = useFirebaseAuth();
   const [infoModal, setInfoModal] = useState<'privacy' | 'help' | null>(null);
   const [resetDone, setResetDone] = useState(false);
+
+  const syncLabel =
+    syncStatus === 'syncing'
+      ? 'Syncing…'
+      : syncStatus === 'synced'
+      ? 'Synced to cloud'
+      : syncStatus === 'error'
+      ? 'Sync error'
+      : 'Local only';
 
   return (
     <AppShell
@@ -54,6 +72,73 @@ export function SettingsScreen({
           <h1 className="font-headline text-[24px] lg:text-[32px] leading-[30px] lg:leading-[38px] font-bold text-light-on-surface dark:text-dark-on-surface">
             Settings
           </h1>
+        </section>
+
+        {/* Account & Cloud Sync */}
+        <section className="flex flex-col gap-2">
+          <h2 className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Account &amp; cloud sync
+          </h2>
+          <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px] px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            {user ? (
+              <>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <p className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                    {user.displayName || user.email}
+                  </p>
+                  <p className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    {user.email} · {syncLabel}
+                  </p>
+                  {syncError && (
+                    <p className="font-body text-[12px] text-light-error dark:text-dark-error mt-1">
+                      {syncError}{' '}
+                      {quotaUrl && (
+                        <a
+                          href={quotaUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline font-semibold"
+                        >
+                          View quota
+                        </a>
+                      )}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void signOutUser()}
+                  className="min-h-[38px] px-4 py-1.5 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high shrink-0"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-0.5">
+                  <p className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Sync scripts across devices
+                  </p>
+                  <p className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Sign in with Google to back up your scripts and studio preferences.
+                  </p>
+                  {authError && (
+                    <p className="font-body text-[12px] text-light-error dark:text-dark-error mt-1">
+                      {authError}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={isSigningIn}
+                  onClick={() => void signInWithGoogle()}
+                  className="min-h-[40px] px-4 py-2 rounded-[4px] bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-[13px] font-semibold hover:bg-light-primary-container dark:hover:bg-dark-on-primary-container disabled:opacity-50 shrink-0 whitespace-nowrap"
+                >
+                  {isSigningIn ? 'Signing in…' : 'Sign in with Google'}
+                </button>
+              </>
+            )}
+          </div>
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -417,7 +502,7 @@ export function SettingsScreen({
             </h2>
             <p className="font-body text-[14px] leading-[21px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
               {infoModal === 'privacy'
-                ? 'All scripts, reading preferences, and video recordings remain strictly local on your device. REED never uploads your scripts or camera feed to any external server.'
+                ? 'When signed out, scripts and preferences stay strictly in this browser. When signed in with Google, scripts and preferences sync privately to your Firebase account. Video recordings are never uploaded and always remain local on your device.'
                 : 'In Reading Studio, press Space to play or pause, R to restart, Escape to return to Setup, and the Up/Down arrow keys to fine-tune WPM speed live.'}
             </p>
             <div className="flex justify-end pt-2">

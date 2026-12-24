@@ -180,6 +180,9 @@ export default function App() {
           onNavigate={navigate}
           onCreateScript={handleCreateScript}
           onResetSettings={store.resetSettings}
+          syncStatus={store.syncStatus}
+          syncError={store.syncError}
+          quotaUrl={store.quotaUrl}
         />
       );
   }

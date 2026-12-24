@@ -1,0 +1,179 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidPrivateProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512 && data.photoURL.matches('^https://.+')))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScript(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'body', 'lastProgress', 'isRecent', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'body', 'lastProgress', 'isRecent', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.body is string
+        && data.body.size() <= 200000
+        && (data.lastProgress is int || data.lastProgress is float)
+        && data.lastProgress >= 0
+        && data.lastProgress <= 1
+        && data.isRecent is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'wpm', 'fontSize', 'fontWeight', 'fontFamily',
+          'textAlign', 'lineSpacing', 'textColor', 'readingWidth',
+          'countdown', 'rememberPosition', 'mirrorText', 'bgTransparency',
+          'positioning', 'autoStartAfterCountdown', 'defaultWindowSize',
+          'appearance', 'hapticFeedback', 'hasOnboarded', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'wpm', 'fontSize', 'fontWeight', 'fontFamily',
+          'textAlign', 'lineSpacing', 'textColor', 'readingWidth',
+          'countdown', 'rememberPosition', 'mirrorText', 'bgTransparency',
+          'positioning', 'autoStartAfterCountdown', 'defaultWindowSize',
+          'appearance', 'hapticFeedback', 'hasOnboarded', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && (data.wpm is int || data.wpm is float) && data.wpm >= 60 && data.wpm <= 300
+        && (data.fontSize is int || data.fontSize is float) && data.fontSize >= 18 && data.fontSize <= 52
+        && data.fontWeight in [400, 500, 600]
+        && data.fontFamily in ['Plus Jakarta Sans', 'Inter', 'JetBrains Mono']
+        && data.textAlign in ['left', 'center', 'right']
+        && data.lineSpacing in [1.3, 1.5, 1.8]
+        && data.textColor in ['white', 'cream', 'amber']
+        && (data.readingWidth is int || data.readingWidth is float) && data.readingWidth >= 60 && data.readingWidth <= 100
+        && data.countdown in [0, 3, 5, 10]
+        && data.rememberPosition is bool
+        && data.mirrorText is bool
+        && (data.bgTransparency is int || data.bgTransparency is float) && data.bgTransparency >= 20 && data.bgTransparency <= 100
+        && data.positioning is string && data.positioning.size() <= 80
+        && data.autoStartAfterCountdown is bool
+        && data.defaultWindowSize in ['Compact (Android)', 'Standard (Android)', 'Wide (Android)']
+        && data.appearance in ['light', 'dark']
+        && data.hapticFeedback is bool
+        && data.hasOnboarded is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Private User Profile (PII isolated) ---
+    match /users/{userId}/private/{docId} {
+      allow get: if isOwner(userId) && isValidId(userId) && docId == 'profile';
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && docId == 'profile'
+        && isValidPrivateProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && docId == 'profile'
+        && isValidPrivateProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId) && docId == 'profile';
+    }
+
+    // --- User Scripts ---
+    match /users/{userId}/scripts/{scriptId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(scriptId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(scriptId)
+        && isValidScript(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(scriptId)
+        && isValidScript(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit script content/title
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'isRecent', 'updatedAt'])
+          // Action: Save reading progress
+          || incoming().diff(existing()).affectedKeys().hasOnly(['lastProgress', 'updatedAt'])
+        );
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(scriptId);
+    }
+
+    // --- User Teleprompter Settings ---
+    match /users/{userId}/settings/{docId} {
+      allow get: if isOwner(userId) && isValidId(userId) && docId == 'preferences';
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && docId == 'preferences'
+        && isValidSettings(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && docId == 'preferences'
+        && isValidSettings(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'wpm', 'fontSize', 'fontWeight', 'fontFamily',
+          'textAlign', 'lineSpacing', 'textColor', 'readingWidth',
+          'countdown', 'rememberPosition', 'mirrorText', 'bgTransparency',
+          'positioning', 'autoStartAfterCountdown', 'defaultWindowSize',
+          'appearance', 'hapticFeedback', 'hasOnboarded', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId) && docId == 'preferences';
+    }
+  }
+}

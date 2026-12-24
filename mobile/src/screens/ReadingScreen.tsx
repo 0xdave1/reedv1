@@ -153,10 +153,12 @@ export function ReadingScreen({
       readingLineY.value = nextRatio;
     });
 
-  // Tap-to-pause anywhere on canvas
-  const tapGesture = Gesture.Tap().onEnd(() => {
-    setControlsVisible((v) => !v);
-  });
+  // Tap-to-toggle playback controls
+  const tapGesture = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd(() => {
+      setControlsVisible((v) => !v);
+    });
 
   const scriptAnimatedStyle = useAnimatedStyle(() => ({
     transform: [

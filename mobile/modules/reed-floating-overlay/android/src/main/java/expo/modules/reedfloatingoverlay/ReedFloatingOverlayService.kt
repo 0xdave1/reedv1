@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -23,6 +24,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import kotlin.math.max
 import kotlin.math.min
 
@@ -116,7 +118,12 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
         return START_STICKY
       }
       else -> {
-        startForeground(NOTIFICATION_ID, buildNotification())
+        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+          ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else {
+          0
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), fgsType)
         if (rootContainer == null) {
           buildOverlayWindow(
             widthDp = intent?.getIntExtra(EXTRA_WIDTH_DP, 320) ?: 320,
@@ -209,7 +216,7 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
         MotionEvent.ACTION_MOVE -> {
           lp.x = dragStartX + (event.rawX - touchStartX).toInt()
           lp.y = dragStartY + (event.rawY - touchStartY).toInt()
-          windowManager.updateViewLayout(root, lp)
+          runCatching { windowManager.updateViewLayout(root, lp) }
           true
         }
         else -> false
@@ -297,7 +304,7 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
         MotionEvent.ACTION_MOVE -> {
           lp.width = max(dp(220), resizeStartW + (event.rawX - resizeTouchX).toInt())
           lp.height = max(dp(130), resizeStartH + (event.rawY - resizeTouchY).toInt())
-          windowManager.updateViewLayout(root, lp)
+          runCatching { windowManager.updateViewLayout(root, lp) }
           true
         }
         else -> false
@@ -345,6 +352,17 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
     if (intent.hasExtra(EXTRA_MIRROR)) {
       val mirror = intent.getBooleanExtra(EXTRA_MIRROR, false)
       scriptTextView?.scaleX = if (mirror) -1f else 1f
+    }
+    val lp = layoutParams
+    val root = rootContainer
+    if (lp != null && root != null && (intent.hasExtra(EXTRA_WIDTH_DP) || intent.hasExtra(EXTRA_HEIGHT_DP))) {
+      if (intent.hasExtra(EXTRA_WIDTH_DP)) {
+        lp.width = dp(max(220, intent.getIntExtra(EXTRA_WIDTH_DP, 320)))
+      }
+      if (intent.hasExtra(EXTRA_HEIGHT_DP)) {
+        lp.height = dp(max(130, intent.getIntExtra(EXTRA_HEIGHT_DP, 200)))
+      }
+      runCatching { windowManager.updateViewLayout(root, lp) }
     }
   }
 

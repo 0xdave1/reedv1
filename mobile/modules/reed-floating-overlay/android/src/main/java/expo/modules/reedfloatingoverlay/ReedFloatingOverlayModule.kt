@@ -23,6 +23,19 @@ class FloatingOverlayConfigRecord : Record {
   @Field var heightDp: Int = 200
 }
 
+class FloatingOverlayUpdateRecord : Record {
+  @Field var title: String? = null
+  @Field var content: String? = null
+  @Field var wpm: Int? = null
+  @Field var fontSizeSp: Float? = null
+  @Field var lineSpacingMultiplier: Float? = null
+  @Field var textColorHex: String? = null
+  @Field var backgroundOpacity: Float? = null
+  @Field var mirrorText: Boolean? = null
+  @Field var widthDp: Int? = null
+  @Field var heightDp: Int? = null
+}
+
 class ReedFloatingOverlayModule : Module() {
   private val context
     get() = appContext.reactContext ?: throw IllegalStateException("React context unavailable")
@@ -76,21 +89,22 @@ class ReedFloatingOverlayModule : Module() {
       ContextCompat.startForegroundService(context, intent)
     }
 
-    AsyncFunction("updateOverlayConfig") { config: FloatingOverlayConfigRecord ->
+    AsyncFunction("updateOverlayConfig") { config: FloatingOverlayUpdateRecord ->
+      if (!ReedFloatingOverlayService.isRunning) return@AsyncFunction
       val intent = Intent(context, ReedFloatingOverlayService::class.java).apply {
         action = ReedFloatingOverlayService.ACTION_UPDATE
-        putExtra(ReedFloatingOverlayService.EXTRA_TITLE, config.title)
-        putExtra(ReedFloatingOverlayService.EXTRA_CONTENT, config.content)
-        putExtra(ReedFloatingOverlayService.EXTRA_WPM, config.wpm)
-        putExtra(ReedFloatingOverlayService.EXTRA_FONT_SIZE, config.fontSizeSp)
-        putExtra(ReedFloatingOverlayService.EXTRA_LINE_SPACING, config.lineSpacingMultiplier)
-        putExtra(ReedFloatingOverlayService.EXTRA_TEXT_COLOR, config.textColorHex)
-        putExtra(ReedFloatingOverlayService.EXTRA_BG_OPACITY, config.backgroundOpacity)
-        putExtra(ReedFloatingOverlayService.EXTRA_MIRROR, config.mirrorText)
+        config.title?.let { putExtra(ReedFloatingOverlayService.EXTRA_TITLE, it) }
+        config.content?.let { putExtra(ReedFloatingOverlayService.EXTRA_CONTENT, it) }
+        config.wpm?.let { putExtra(ReedFloatingOverlayService.EXTRA_WPM, it) }
+        config.fontSizeSp?.let { putExtra(ReedFloatingOverlayService.EXTRA_FONT_SIZE, it) }
+        config.lineSpacingMultiplier?.let { putExtra(ReedFloatingOverlayService.EXTRA_LINE_SPACING, it) }
+        config.textColorHex?.let { putExtra(ReedFloatingOverlayService.EXTRA_TEXT_COLOR, it) }
+        config.backgroundOpacity?.let { putExtra(ReedFloatingOverlayService.EXTRA_BG_OPACITY, it) }
+        config.mirrorText?.let { putExtra(ReedFloatingOverlayService.EXTRA_MIRROR, it) }
+        config.widthDp?.let { putExtra(ReedFloatingOverlayService.EXTRA_WIDTH_DP, it) }
+        config.heightDp?.let { putExtra(ReedFloatingOverlayService.EXTRA_HEIGHT_DP, it) }
       }
-      if (ReedFloatingOverlayService.isRunning) {
-        context.startService(intent)
-      }
+      context.startService(intent)
     }
 
     AsyncFunction("setOverlayPlaying") { playing: Boolean ->

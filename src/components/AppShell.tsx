@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ScreenId } from '../types/reed';
+import { useFirebaseAuth } from '../firebase/FirebaseAuthContext';
 import { ReedLogo } from './ReedLogo';
 
 interface AppShellProps {
@@ -23,6 +24,7 @@ const NAV_ITEMS: Array<{
 ];
 
 export function AppShell({ activeTab, subtitle, onNavigate, onQuickCreate, children }: AppShellProps) {
+  const { user, signInWithGoogle, isSigningIn } = useFirebaseAuth();
   return (
     <div className="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface lg:flex">
       {/* Desktop Left Navigation Rail */}
@@ -111,6 +113,28 @@ export function AppShell({ activeTab, subtitle, onNavigate, onQuickCreate, child
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
               <span>New script</span>
+            </button>
+          )}
+          {user ? (
+            <button
+              type="button"
+              onClick={() => onNavigate('settings')}
+              className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-[6px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-body text-[12px] transition-colors truncate"
+            >
+              <span className="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">
+                cloud_done
+              </span>
+              <span className="truncate">{user.displayName || user.email}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isSigningIn}
+              onClick={() => void signInWithGoogle()}
+              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">account_circle</span>
+              <span>{isSigningIn ? 'Signing in…' : 'Sign in with Google'}</span>
             </button>
           )}
           <button

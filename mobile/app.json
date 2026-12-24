@@ -6,7 +6,9 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "reed",
+    "icon": "./assets/icon.png",
     "splash": {
+      "image": "./assets/splash-icon.png",
       "backgroundColor": "#F9FAF6",
       "resizeMode": "contain"
     },
@@ -22,6 +24,11 @@
     },
     "android": {
       "package": "com.reed.teleprompter",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A3C2F"
+      },
       "permissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.FOREGROUND_SERVICE",
@@ -39,7 +46,8 @@
         {
           "savePhotosPermission": "Allow REED to save recorded teleprompter videos to your gallery."
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }
