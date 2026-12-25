@@ -171,8 +171,8 @@ export function SettingsScreen({
                   </p>
                   <p className="font-body text-[12px] leading-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     {isInstalled
-                      ? 'REED is installed for offline access. For an always-on-top floating prompter above Zoom, Teams, or OBS, build the native wrapper in desktop/.'
-                      : 'Install REED directly from your browser for offline use, or build the native Windows (.exe) and macOS (.dmg) floating-window app from desktop/.'}
+                      ? 'In Chrome or Edge, use Float over desktop in Setup or Reading Studio to keep scripts above your laptop camera and video apps. For translucency, click-through mode, and global hotkeys, build the native app in desktop/.'
+                      : 'Use Float over desktop in Chrome or Edge to pop scripts out above your laptop camera and other apps. Install for offline use, or build the native Windows (.exe) and macOS (.dmg) app from desktop/ for translucency and global shortcuts.'}
                   </p>
                 </div>
                 <PWAInstallButton variant="settings" />

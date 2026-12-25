@@ -290,6 +290,7 @@ function createPrompterWindow() {
     y,
     frame: false,
     transparent: true,
+    type: process.platform === 'darwin' ? 'panel' : undefined,
     alwaysOnTop: desktopState.alwaysOnTop,
     hasShadow: false,
     resizable: true,
@@ -306,7 +307,7 @@ function createPrompterWindow() {
   });
 
   if (desktopState.alwaysOnTop) {
-    win.setAlwaysOnTop(true, 'floating');
+    win.setAlwaysOnTop(true, 'screen-saver');
   }
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
 
@@ -337,8 +338,10 @@ function showPrompter(payload) {
     currentPayload = sanitizePayload(payload);
   }
   const win = createPrompterWindow();
-  win.show();
-  if (!desktopState.clickThrough) {
+  if (desktopState.clickThrough) {
+    win.showInactive();
+  } else {
+    win.show();
     win.focus();
   }
   if (!win.webContents.isLoading()) {
@@ -368,7 +371,7 @@ function setClickThrough(enabled) {
 function setAlwaysOnTop(enabled) {
   desktopState.alwaysOnTop = Boolean(enabled);
   if (prompterWindow && !prompterWindow.isDestroyed()) {
-    prompterWindow.setAlwaysOnTop(desktopState.alwaysOnTop, desktopState.alwaysOnTop ? 'floating' : 'normal');
+    prompterWindow.setAlwaysOnTop(desktopState.alwaysOnTop, desktopState.alwaysOnTop ? 'screen-saver' : 'normal');
   }
   broadcastState();
   return desktopState.alwaysOnTop;

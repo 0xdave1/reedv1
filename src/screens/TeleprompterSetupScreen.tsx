@@ -37,7 +37,8 @@ export function TeleprompterSetupScreen({
 }: TeleprompterSetupScreenProps) {
   const words = script ? countWords(script.body) : 0;
   const est = formatDuration(estimateSeconds(words, settings.wpm));
-  const { isDesktop, desktopState, toggleFloatingPrompter } = useDesktopPrompter(script, settings);
+  const { isFloatingOpen, floatError, clearFloatError, toggleFloatingPrompter } =
+    useDesktopPrompter(script, settings, onUpdateSettings);
 
   return (
     <AppShell
@@ -378,47 +379,64 @@ export function TeleprompterSetupScreen({
         </div>
 
         {/* Primary Launch CTA + Platform Modes */}
-        <section className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => onNavigate('reading-studio')}
-            className="w-full lg:flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-[14px] font-semibold transition-colors hover:bg-light-primary-container dark:hover:bg-dark-on-primary-container"
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
-            <span>Start teleprompter</span>
-          </button>
-          {isDesktop && (
+        <section className="flex flex-col gap-2.5 pt-1">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('reading-studio')}
+              className="w-full lg:flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-[14px] font-semibold transition-colors hover:bg-light-primary-container dark:hover:bg-dark-on-primary-container"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+              <span>Start teleprompter</span>
+            </button>
             <button
               type="button"
               onClick={() => void toggleFloatingPrompter()}
               className={`min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[4px] border font-label text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                desktopState.prompterOpen
+                isFloatingOpen
                   ? 'border-light-primary bg-light-secondary-container text-light-primary dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container'
                   : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high'
               }`}
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
-              <span>{desktopState.prompterOpen ? 'Hide Floating Prompter' : 'Open Floating Prompter'}</span>
+              <span>{isFloatingOpen ? 'Close floating window' : 'Float over desktop'}</span>
             </button>
-          )}
-          <div className="grid grid-cols-2 gap-2.5 lg:flex lg:gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('ios-camera')}
-              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors whitespace-nowrap shrink-0"
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">videocam</span>
-              <span>iOS Camera</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('android-floating')}
-              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors whitespace-nowrap shrink-0"
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">picture_in_picture_alt</span>
-              <span>Android Overlay</span>
-            </button>
+            <div className="grid grid-cols-2 gap-2.5 lg:flex lg:gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate('ios-camera')}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors whitespace-nowrap shrink-0"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">videocam</span>
+                <span>iOS Camera</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('android-floating')}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors whitespace-nowrap shrink-0"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">picture_in_picture_alt</span>
+                <span>Android Overlay</span>
+              </button>
+            </div>
           </div>
+
+          {floatError && (
+            <div
+              role="alert"
+              className="flex items-start justify-between gap-3 px-4 py-3 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface"
+            >
+              <p className="font-body text-[13px] leading-[19px]">{floatError}</p>
+              <button
+                type="button"
+                onClick={clearFloatError}
+                aria-label="Dismiss message"
+                className="shrink-0 text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+          )}
         </section>
       </div>
     </AppShell>

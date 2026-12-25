@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useDesktopPrompter } from '../hooks/useDesktopPrompter';
 import type { ScreenId, Script, StudioSettings } from '../types/reed';
 import { countWords, estimateSeconds, formatDuration } from '../types/reed';
 
@@ -34,6 +35,8 @@ export function ReadingStudioScreen({
     settings.rememberPosition && script?.lastProgress ? script.lastProgress : 0
   );
   const [elapsedSec, setElapsedSec] = useState(0);
+  const { isFloatingOpen, floatError, clearFloatError, toggleFloatingPrompter } =
+    useDesktopPrompter(script, settings, onUpdateSettings);
 
   const paragraphs = useMemo(() => {
     const raw = script?.body?.trim() ?? '';
@@ -202,19 +205,54 @@ export function ReadingStudioScreen({
           </span>
         </div>
 
-        <button
-          type="button"
-          aria-label="Toggle studio controls"
-          onClick={() => setShowControls((v) => !v)}
-          className={`w-10 h-10 inline-flex items-center justify-center rounded-[4px] border transition-colors ${
-            showControls
-              ? 'bg-dark-primary-container border-dark-primary text-dark-on-primary-container'
-              : 'bg-dark-surface-container border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={isFloatingOpen ? 'Close floating window' : 'Float over desktop'}
+            title={isFloatingOpen ? 'Close floating window' : 'Float over laptop camera & apps'}
+            onClick={() => void toggleFloatingPrompter()}
+            className={`w-10 h-10 inline-flex items-center justify-center rounded-[4px] border transition-colors ${
+              isFloatingOpen
+                ? 'bg-dark-primary-container border-dark-primary text-dark-on-primary-container'
+                : 'bg-dark-surface-container border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">open_in_new</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Toggle studio controls"
+            onClick={() => setShowControls((v) => !v)}
+            className={`w-10 h-10 inline-flex items-center justify-center rounded-[4px] border transition-colors ${
+              showControls
+                ? 'bg-dark-primary-container border-dark-primary text-dark-on-primary-container'
+                : 'bg-dark-surface-container border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </button>
+        </div>
       </header>
+
+      {floatError && (
+        <div
+          role="alert"
+          className="w-full max-w-md lg:max-w-4xl mx-auto px-5 lg:px-8 pb-2"
+        >
+          <div className="flex items-start justify-between gap-3 px-4 py-2.5 rounded-[8px] border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface">
+            <p className="font-body text-[12px] leading-[18px]">{floatError}</p>
+            <button
+              type="button"
+              onClick={clearFloatError}
+              aria-label="Dismiss message"
+              className="shrink-0 text-dark-on-surface-variant hover:text-dark-on-surface"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Thin Reading Progress Track */}
       <div className="w-full max-w-md lg:max-w-4xl mx-auto px-5 lg:px-8">
