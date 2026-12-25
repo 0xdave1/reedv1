@@ -2,6 +2,7 @@ import React from 'react';
 import type { ScreenId } from '../types/reed';
 import { useFirebaseAuth } from '../firebase/FirebaseAuthContext';
 import { ReedLogo } from './ReedLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface AppShellProps {
   activeTab: 'home' | 'scripts' | 'setup' | 'settings';
@@ -137,6 +138,7 @@ export function AppShell({ activeTab, subtitle, onNavigate, onQuickCreate, child
               <span>{isSigningIn ? 'Signing in…' : 'Sign in with Google'}</span>
             </button>
           )}
+          <PWAInstallButton variant="sidebar" />
           <button
             type="button"
             onClick={() => onNavigate('onboarding')}

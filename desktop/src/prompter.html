@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REED Floating Prompter</title>
+    <style>
+      :root {
+        --bg-alpha: 0.85;
+        --text-color: #f9faf6;
+        --accent: #a5d0b9;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text-color);
+        user-select: none;
+      }
+
+      .shell {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        border-radius: 12px;
+        background: rgba(18, 20, 18, var(--bg-alpha));
+        border: 1px solid rgba(165, 208, 185, 0.22);
+        overflow: hidden;
+      }
+
+      .toolbar {
+        height: 38px;
+        padding: 0 10px 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid rgba(249, 250, 246, 0.1);
+        -webkit-app-region: drag;
+        flex-shrink: 0;
+        transition: opacity 0.18s ease;
+      }
+
+      .shell.click-through .toolbar {
+        opacity: 0.25;
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .title {
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(249, 250, 246, 0.85);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        -webkit-app-region: no-drag;
+        flex-shrink: 0;
+      }
+
+      button {
+        appearance: none;
+        border: 1px solid rgba(249, 250, 246, 0.16);
+        background: rgba(249, 250, 246, 0.06);
+        color: #f9faf6;
+        border-radius: 6px;
+        height: 26px;
+        min-width: 26px;
+        padding: 0 7px;
+        font-size: 11px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      button:hover {
+        background: rgba(249, 250, 246, 0.16);
+      }
+
+      button.primary {
+        background: #a5d0b9;
+        color: #122119;
+        border-color: #a5d0b9;
+      }
+
+      button.active {
+        border-color: #a5d0b9;
+        color: #a5d0b9;
+      }
+
+      .viewport {
+        position: relative;
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0 24px;
+        cursor: pointer;
+        scrollbar-width: none;
+      }
+
+      .viewport::-webkit-scrollbar {
+        display: none;
+      }
+
+      .guide-line {
+        position: fixed;
+        top: 34%;
+        left: 10px;
+        right: 10px;
+        height: 52px;
+        border-top: 1px solid rgba(165, 208, 185, 0.25);
+        border-bottom: 1px solid rgba(165, 208, 185, 0.25);
+        background: rgba(165, 208, 185, 0.05);
+        pointer-events: none;
+        border-radius: 4px;
+        z-index: 2;
+      }
+
+      .script-wrap {
+        margin: 0 auto;
+        padding-top: 28vh;
+        padding-bottom: 72vh;
+        transform-origin: center top;
+      }
+
+      .script-text {
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.5;
+        font-size: 32px;
+        font-weight: 500;
+        text-align: left;
+        color: var(--text-color);
+      }
+
+      .empty-hint {
+        font-size: 15px;
+        color: rgba(249, 250, 246, 0.55);
+        text-align: center;
+        padding-top: 12vh;
+      }
+
+      .countdown {
+        position: fixed;
+        inset: 38px 0 36px 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--accent);
+        background: rgba(18, 20, 18, 0.55);
+        pointer-events: none;
+        z-index: 5;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .countdown.visible {
+        display: flex;
+      }
+
+      .footer {
+        height: 36px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid rgba(249, 250, 246, 0.1);
+        font-size: 11px;
+        color: rgba(249, 250, 246, 0.78);
+        flex-shrink: 0;
+        transition: opacity 0.18s ease;
+      }
+
+      .shell.click-through .footer {
+        opacity: 0.25;
+      }
+
+      .slider-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+        min-width: 52px;
+      }
+
+      input[type="range"] {
+        width: 82px;
+        accent-color: #a5d0b9;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shell" class="shell">
+      <div class="toolbar">
+        <div class="brand-group">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="scriptTitle" class="title">REED Floating Prompter</span>
+        </div>
+        <div class="controls">
+          <button id="playBtn" class="primary" type="button" title="Play / Pause">Play</button>
+          <button id="restartBtn" type="button" title="Restart">↺</button>
+          <button id="fontDownBtn" type="button" title="Smaller text">A-</button>
+          <button id="fontUpBtn" type="button" title="Larger text">A+</button>
+          <button id="mirrorBtn" type="button" title="Mirror text">Mirror</button>
+          <button id="clickThroughBtn" type="button" title="Allow clicks through window">Ghost</button>
+          <button id="closeBtn" type="button" title="Hide floating prompter">×</button>
+        </div>
+      </div>
+
+      <div id="viewport" class="viewport">
+        <div id="scriptWrap" class="script-wrap">
+          <div id="scriptText" class="script-text"></div>
+        </div>
+      </div>
+
+      <div class="guide-line" aria-hidden="true"></div>
+      <div id="countdown" class="countdown" aria-live="polite"></div>
+
+      <div class="footer">
+        <div class="slider-group">
+          <span id="wpmLabel" class="mono">160 WPM</span>
+          <input id="wpmSlider" type="range" min="60" max="300" step="5" value="160" aria-label="Reading speed WPM" />
+        </div>
+        <div class="slider-group">
+          <span id="opacityLabel" class="mono">85%</span>
+          <input id="opacitySlider" type="range" min="25" max="100" step="5" value="85" aria-label="Window opacity" />
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const shellEl = document.getElementById('shell');
+        const titleEl = document.getElementById('scriptTitle');
+        const viewportEl = document.getElementById('viewport');
+        const scriptWrapEl = document.getElementById('scriptWrap');
+        const scriptTextEl = document.getElementById('scriptText');
+        const countdownEl = document.getElementById('countdown');
+        const playBtn = document.getElementById('playBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const fontDownBtn = document.getElementById('fontDownBtn');
+        const fontUpBtn = document.getElementById('fontUpBtn');
+        const mirrorBtn = document.getElementById('mirrorBtn');
+        const clickThroughBtn = document.getElementById('clickThroughBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const wpmSlider = document.getElementById('wpmSlider');
+        const wpmLabel = document.getElementById('wpmLabel');
+        const opacitySlider = document.getElementById('opacitySlider');
+        const opacityLabel = document.getElementById('opacityLabel');
+
+        const TEXT_COLORS = {
+          white: '#F9FAF6',
+          cream: '#F5EEDB',
+          amber: '#F3C878',
+        };
+
+        let state = {
+          title: 'Untitled script',
+          body: '',
+          wpm: 160,
+          fontSize: 32,
+          fontFamily: 'Plus Jakarta Sans',
+          fontWeight: 500,
+          textAlign: 'left',
+          lineSpacing: 1.5,
+          textColor: 'white',
+          bgTransparency: 85,
+          mirrorText: false,
+          countdown: 3,
+          readingWidth: 85,
+          playing: false,
+          clickThrough: false,
+          countdownTimer: null,
+          rafId: null,
+          lastFrameTs: 0,
+        };
+
+        function countWords(text) {
+          const trimmed = (text || '').trim();
+          return trimmed ? trimmed.split(/\s+/).length : 0;
+        }
+
+        function applyVisuals() {
+          titleEl.textContent = state.title || 'Untitled script';
+          document.documentElement.style.setProperty('--bg-alpha', (state.bgTransparency / 100).toFixed(2));
+          document.documentElement.style.setProperty('--text-color', TEXT_COLORS[state.textColor] || TEXT_COLORS.white);
+
+          scriptWrapEl.style.maxWidth = `${Math.max(55, Math.min(100, state.readingWidth))}%`;
+          scriptWrapEl.style.transform = state.mirrorText ? 'scaleX(-1)' : 'none';
+
+          scriptTextEl.style.fontFamily = `"${state.fontFamily}", system-ui, sans-serif`;
+          scriptTextEl.style.fontSize = `${state.fontSize}px`;
+          scriptTextEl.style.fontWeight = String(state.fontWeight);
+          scriptTextEl.style.textAlign = state.textAlign;
+          scriptTextEl.style.lineHeight = String(state.lineSpacing);
+
+          if ((state.body || '').trim().length > 0) {
+            scriptTextEl.className = 'script-text';
+            scriptTextEl.textContent = state.body;
+          } else {
+            scriptTextEl.className = 'empty-hint';
+            scriptTextEl.textContent = 'Select or write a script in REED Studio to begin reading.';
+          }
+
+          wpmSlider.value = String(state.wpm);
+          wpmLabel.textContent = `${state.wpm} WPM`;
+          opacitySlider.value = String(state.bgTransparency);
+          opacityLabel.textContent = `${state.bgTransparency}%`;
+          mirrorBtn.classList.toggle('active', state.mirrorText);
+          clickThroughBtn.classList.toggle('active', state.clickThrough);
+          shellEl.classList.toggle('click-through', state.clickThrough);
+          playBtn.textContent = state.playing ? 'Pause' : 'Play';
+        }
+
+        function stopCountdown() {
+          if (state.countdownTimer) {
+            clearInterval(state.countdownTimer);
+            state.countdownTimer = null;
+          }
+          countdownEl.classList.remove('visible');
+          countdownEl.textContent = '';
+        }
+
+        function stopScrollLoop() {
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+          }
+          state.lastFrameTs = 0;
+        }
+
+        function stepScroll(ts) {
+          if (!state.playing) {
+            stopScrollLoop();
+            return;
+          }
+          if (!state.lastFrameTs) state.lastFrameTs = ts;
+          const dtSec = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+          state.lastFrameTs = ts;
+
+          const words = Math.max(1, countWords(state.body));
+          const totalDurationSec = (words / state.wpm) * 60;
+          const maxScroll = Math.max(0, viewportEl.scrollHeight - viewportEl.clientHeight);
+          const scrollableTextHeight = Math.max(scriptTextEl.scrollHeight, maxScroll * 0.65);
+
+          if (totalDurationSec > 0 && maxScroll > 0) {
+            const pxPerSec = scrollableTextHeight / totalDurationSec;
+            viewportEl.scrollTop += pxPerSec * dtSec;
+            if (viewportEl.scrollTop >= maxScroll - 1) {
+              state.playing = false;
+              applyVisuals();
+              return;
+            }
+          }
+          state.rafId = requestAnimationFrame(stepScroll);
+        }
+
+        function startPlayback(withCountdown) {
+          stopCountdown();
+          if (withCountdown && state.countdown > 0 && viewportEl.scrollTop < 12) {
+            let remaining = state.countdown;
+            countdownEl.textContent = String(remaining);
+            countdownEl.classList.add('visible');
+            state.countdownTimer = setInterval(() => {
+              remaining -= 1;
+              if (remaining <= 0) {
+                stopCountdown();
+                state.playing = true;
+                applyVisuals();
+                state.rafId = requestAnimationFrame(stepScroll);
+              } else {
+                countdownEl.textContent = String(remaining);
+              }
+            }, 1000);
+            return;
+          }
+          state.playing = true;
+          applyVisuals();
+          state.rafId = requestAnimationFrame(stepScroll);
+        }
+
+        function togglePlay() {
+          if (state.playing || state.countdownTimer) {
+            stopCountdown();
+            state.playing = false;
+            stopScrollLoop();
+            applyVisuals();
+          } else {
+            startPlayback(true);
+          }
+        }
+
+        function restart() {
+          stopCountdown();
+          state.playing = false;
+          stopScrollLoop();
+          viewportEl.scrollTop = 0;
+          applyVisuals();
+        }
+
+        playBtn.addEventListener('click', togglePlay);
+        restartBtn.addEventListener('click', restart);
+        fontDownBtn.addEventListener('click', () => {
+          state.fontSize = Math.max(20, state.fontSize - 2);
+          applyVisuals();
+        });
+        fontUpBtn.addEventListener('click', () => {
+          state.fontSize = Math.min(48, state.fontSize + 2);
+          applyVisuals();
+        });
+        mirrorBtn.addEventListener('click', () => {
+          state.mirrorText = !state.mirrorText;
+          applyVisuals();
+        });
+        clickThroughBtn.addEventListener('click', () => {
+          const next = !state.clickThrough;
+          state.clickThrough = next;
+          applyVisuals();
+          window.reedPrompter?.setClickThrough(next);
+        });
+        closeBtn.addEventListener('click', () => {
+          stopCountdown();
+          state.playing = false;
+          stopScrollLoop();
+          applyVisuals();
+          window.reedPrompter?.close();
+        });
+        wpmSlider.addEventListener('input', (e) => {
+          state.wpm = Number(e.target.value);
+          wpmLabel.textContent = `${state.wpm} WPM`;
+        });
+        opacitySlider.addEventListener('input', (e) => {
+          state.bgTransparency = Number(e.target.value);
+          opacityLabel.textContent = `${state.bgTransparency}%`;
+          document.documentElement.style.setProperty('--bg-alpha', (state.bgTransparency / 100).toFixed(2));
+        });
+        viewportEl.addEventListener('click', togglePlay);
+
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            togglePlay();
+          } else if (e.key === 'r' || e.key === 'R') {
+            restart();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            state.wpm = Math.min(300, state.wpm + 5);
+            applyVisuals();
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            state.wpm = Math.max(60, state.wpm - 5);
+            applyVisuals();
+          } else if (e.key === 'm' || e.key === 'M') {
+            state.mirrorText = !state.mirrorText;
+            applyVisuals();
+          } else if (e.key === 'Escape') {
+            window.reedPrompter?.close();
+          }
+        });
+
+        if (window.reedPrompter) {
+          window.reedPrompter.onUpdate((payload) => {
+            if (!payload) return;
+            state.title = payload.title ?? state.title;
+            state.body = payload.body ?? state.body;
+            if (payload.settings) {
+              Object.assign(state, payload.settings);
+            }
+            applyVisuals();
+          });
+
+          window.reedPrompter.onState((s) => {
+            if (s && typeof s.clickThrough === 'boolean') {
+              state.clickThrough = s.clickThrough;
+              applyVisuals();
+            }
+          });
+
+          window.reedPrompter.onCommand((cmd) => {
+            if (!cmd) return;
+            if (cmd.type === 'toggle-play') togglePlay();
+            else if (cmd.type === 'restart') restart();
+            else if (cmd.type === 'wpm-delta') {
+              state.wpm = Math.min(300, Math.max(60, state.wpm + (Number(cmd.delta) || 0)));
+              applyVisuals();
+            } else if (cmd.type === 'toggle-mirror') {
+              state.mirrorText = !state.mirrorText;
+              applyVisuals();
+            }
+          });
+        }
+
+        applyVisuals();
+      })();
+    </script>
+  </body>
+</html>

@@ -17,6 +17,7 @@ import { AndroidFloatingScreen } from './screens/AndroidFloatingScreen';
 import { IOSCameraStudioScreen } from './screens/IOSCameraStudioScreen';
 import { RecordingReviewScreen } from './screens/RecordingReviewScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 export default function App() {
   const store = useReedStore();
@@ -60,15 +61,18 @@ export default function App() {
     navigate('home');
   }, [store, navigate]);
 
+  let content: React.ReactNode;
   switch (screen) {
     case 'splash':
-      return <SplashScreen onFinish={handleSplashFinish} />;
+      content = <SplashScreen onFinish={handleSplashFinish} />;
+      break;
 
     case 'onboarding':
-      return <OnboardingScreen onComplete={handleOnboardingComplete} />;
+      content = <OnboardingScreen onComplete={handleOnboardingComplete} />;
+      break;
 
     case 'home':
-      return (
+      content = (
         <HomeScreen
           scripts={store.scripts}
           wpm={store.settings.wpm}
@@ -80,9 +84,10 @@ export default function App() {
           onDeleteScript={store.deleteScript}
         />
       );
+      break;
 
     case 'scripts':
-      return (
+      content = (
         <ScriptsLibraryScreen
           scripts={store.scripts}
           wpm={store.settings.wpm}
@@ -94,6 +99,7 @@ export default function App() {
           onDeleteScript={store.deleteScript}
         />
       );
+      break;
 
     case 'editor': {
       const target = store.activeScript ??
@@ -106,7 +112,7 @@ export default function App() {
           isRecent: true,
           lastProgress: 0,
         };
-      return (
+      content = (
         <ScriptEditorScreen
           script={target}
           wpm={store.settings.wpm}
@@ -115,10 +121,11 @@ export default function App() {
           onNavigate={navigate}
         />
       );
+      break;
     }
 
     case 'setup':
-      return (
+      content = (
         <TeleprompterSetupScreen
           script={store.activeScript}
           settings={store.settings}
@@ -127,9 +134,10 @@ export default function App() {
           onCreateScript={handleCreateScript}
         />
       );
+      break;
 
     case 'reading-studio':
-      return (
+      content = (
         <ReadingStudioScreen
           script={store.activeScript}
           settings={store.settings}
@@ -139,9 +147,10 @@ export default function App() {
           onCreateScript={handleCreateScript}
         />
       );
+      break;
 
     case 'android-floating':
-      return (
+      content = (
         <AndroidFloatingScreen
           script={store.activeScript}
           settings={store.settings}
@@ -150,9 +159,10 @@ export default function App() {
           onCreateScript={handleCreateScript}
         />
       );
+      break;
 
     case 'ios-camera':
-      return (
+      content = (
         <IOSCameraStudioScreen
           script={store.activeScript}
           settings={store.settings}
@@ -161,9 +171,10 @@ export default function App() {
           onCreateScript={handleCreateScript}
         />
       );
+      break;
 
     case 'recording-review':
-      return (
+      content = (
         <RecordingReviewScreen
           take={store.lastTake}
           script={store.activeScript}
@@ -171,9 +182,10 @@ export default function App() {
           onDeleteTake={store.clearLastTake}
         />
       );
+      break;
 
     case 'settings':
-      return (
+      content = (
         <SettingsScreen
           settings={store.settings}
           onUpdateSettings={store.updateSettings}
@@ -185,5 +197,13 @@ export default function App() {
           quotaUrl={store.quotaUrl}
         />
       );
+      break;
   }
+
+  return (
+    <>
+      {content}
+      <OfflineIndicator />
+    </>
+  );
 }

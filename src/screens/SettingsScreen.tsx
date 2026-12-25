@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { ToggleSwitch } from '../components/ToggleSwitch';
 import { useFirebaseAuth } from '../firebase/FirebaseAuthContext';
+import { PWAInstallButton } from '../components/PWAInstallButton';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { SyncStatus } from '../store/useReedStore';
 import type {
   CountdownOption,
@@ -49,8 +51,13 @@ export function SettingsScreen({
   quotaUrl,
 }: SettingsScreenProps) {
   const { user, isSigningIn, authError, signInWithGoogle, signOutUser } = useFirebaseAuth();
+  const { isDesktopApp, isInstalled } = usePWAInstall();
   const [infoModal, setInfoModal] = useState<'privacy' | 'help' | null>(null);
   const [resetDone, setResetDone] = useState(false);
+  const modKey =
+    typeof window !== 'undefined' && window.reedDesktop?.platform === 'darwin'
+      ? 'Cmd+Shift'
+      : 'Ctrl+Shift';
 
   const syncLabel =
     syncStatus === 'syncing'
@@ -136,6 +143,39 @@ export function SettingsScreen({
                 >
                   {isSigningIn ? 'Signing in…' : 'Sign in with Google'}
                 </button>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* Desktop & App */}
+        <section className="flex flex-col gap-2">
+          <h2 className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Desktop &amp; app
+          </h2>
+          <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px] px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            {isDesktopApp ? (
+              <div className="flex flex-col gap-1">
+                <p className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                  Running REED Desktop
+                </p>
+                <p className="font-body text-[12px] leading-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Global shortcuts: {modKey}+H show/hide floating prompter · {modKey}+Space play/pause · {modKey}+R restart · {modKey}+Up/Down adjust speed.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-col gap-0.5">
+                  <p className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    {isInstalled ? 'Installed on this device' : 'Windows & macOS desktop'}
+                  </p>
+                  <p className="font-body text-[12px] leading-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {isInstalled
+                      ? 'REED is installed for offline access. For an always-on-top floating prompter above Zoom, Teams, or OBS, build the native wrapper in desktop/.'
+                      : 'Install REED directly from your browser for offline use, or build the native Windows (.exe) and macOS (.dmg) floating-window app from desktop/.'}
+                  </p>
+                </div>
+                <PWAInstallButton variant="settings" />
               </>
             )}
           </div>

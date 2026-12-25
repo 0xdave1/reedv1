@@ -1,0 +1,19 @@
+{
+  "name": "reed-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REED Teleprompter Studio desktop app for Windows and macOS with an always-on-top floating teleprompter window.",
+  "main": "src/main.cjs",
+  "author": "REED",
+  "scripts": {
+    "build:web": "npm --prefix .. run build",
+    "start": "npm run build:web && electron .",
+    "dev": "electron .",
+    "dist:win": "npm run build:web && electron-builder --win",
+    "dist:mac": "npm run build:web && electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

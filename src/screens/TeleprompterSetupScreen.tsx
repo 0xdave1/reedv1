@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppShell } from '../components/AppShell';
 import { ToggleSwitch } from '../components/ToggleSwitch';
+import { useDesktopPrompter } from '../hooks/useDesktopPrompter';
 import type {
   CountdownOption,
   FontWeightOption,
@@ -36,6 +37,7 @@ export function TeleprompterSetupScreen({
 }: TeleprompterSetupScreenProps) {
   const words = script ? countWords(script.body) : 0;
   const est = formatDuration(estimateSeconds(words, settings.wpm));
+  const { isDesktop, desktopState, toggleFloatingPrompter } = useDesktopPrompter(script, settings);
 
   return (
     <AppShell
@@ -385,6 +387,20 @@ export function TeleprompterSetupScreen({
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
             <span>Start teleprompter</span>
           </button>
+          {isDesktop && (
+            <button
+              type="button"
+              onClick={() => void toggleFloatingPrompter()}
+              className={`min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[4px] border font-label text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                desktopState.prompterOpen
+                  ? 'border-light-primary bg-light-secondary-container text-light-primary dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container'
+                  : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+              <span>{desktopState.prompterOpen ? 'Hide Floating Prompter' : 'Open Floating Prompter'}</span>
+            </button>
+          )}
           <div className="grid grid-cols-2 gap-2.5 lg:flex lg:gap-3">
             <button
               type="button"
