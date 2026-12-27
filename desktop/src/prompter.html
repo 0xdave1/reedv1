@@ -29,23 +29,24 @@
       }
 
       .shell {
+        position: relative;
         width: 100%;
         height: 100%;
         display: flex;
         flex-direction: column;
         border-radius: 12px;
         background: rgba(18, 20, 18, var(--bg-alpha));
-        border: 1px solid rgba(165, 208, 185, 0.22);
+        border: 1px solid rgba(165, 208, 185, 0.24);
         overflow: hidden;
       }
 
       .toolbar {
         height: 38px;
-        padding: 0 10px 0 12px;
+        padding: 0 8px 0 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         border-bottom: 1px solid rgba(249, 250, 246, 0.1);
         -webkit-app-region: drag;
         flex-shrink: 0;
@@ -59,7 +60,7 @@
       .brand-group {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         min-width: 0;
       }
 
@@ -83,9 +84,16 @@
       .controls {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 3px;
         -webkit-app-region: no-drag;
         flex-shrink: 0;
+      }
+
+      .divider {
+        width: 1px;
+        height: 16px;
+        background: rgba(249, 250, 246, 0.14);
+        margin: 0 2px;
       }
 
       button {
@@ -93,10 +101,10 @@
         border: 1px solid rgba(249, 250, 246, 0.16);
         background: rgba(249, 250, 246, 0.06);
         color: #f9faf6;
-        border-radius: 6px;
-        height: 26px;
-        min-width: 26px;
-        padding: 0 7px;
+        border-radius: 5px;
+        height: 25px;
+        min-width: 24px;
+        padding: 0 6px;
         font-size: 11px;
         font-weight: 600;
         font-family: inherit;
@@ -115,11 +123,13 @@
         background: #a5d0b9;
         color: #122119;
         border-color: #a5d0b9;
+        padding: 0 8px;
       }
 
       button.active {
         border-color: #a5d0b9;
         color: #a5d0b9;
+        background: rgba(165, 208, 185, 0.14);
       }
 
       .viewport {
@@ -195,14 +205,14 @@
 
       .footer {
         height: 36px;
-        padding: 0 12px;
+        padding: 0 18px 0 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
         border-top: 1px solid rgba(249, 250, 246, 0.1);
         font-size: 11px;
-        color: rgba(249, 250, 246, 0.78);
+        color: rgba(249, 250, 246, 0.8);
         flex-shrink: 0;
         transition: opacity 0.18s ease;
       }
@@ -220,13 +230,51 @@
       .mono {
         font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         font-variant-numeric: tabular-nums;
-        min-width: 52px;
+        white-space: nowrap;
+      }
+
+      .wpm-label {
+        min-width: 54px;
+      }
+
+      .opacity-label {
+        min-width: 50px;
+        text-align: right;
       }
 
       input[type="range"] {
-        width: 82px;
+        width: 78px;
         accent-color: #a5d0b9;
         cursor: pointer;
+      }
+
+      .resize-grip {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        width: 11px;
+        height: 11px;
+        pointer-events: none;
+        background: linear-gradient(
+          135deg,
+          transparent 45%,
+          rgba(165, 208, 185, 0.48) 46%,
+          rgba(165, 208, 185, 0.48) 54%,
+          transparent 55%,
+          transparent 72%,
+          rgba(165, 208, 185, 0.48) 73%,
+          rgba(165, 208, 185, 0.48) 81%,
+          transparent 82%
+        );
+      }
+
+      @media (max-width: 470px) {
+        .title {
+          display: none;
+        }
+        input[type="range"] {
+          width: 58px;
+        }
       }
     </style>
   </head>
@@ -240,9 +288,14 @@
         <div class="controls">
           <button id="playBtn" class="primary" type="button" title="Play / Pause">Play</button>
           <button id="restartBtn" type="button" title="Restart">↺</button>
+          <span class="divider" aria-hidden="true"></span>
+          <button id="sizeSBtn" type="button" title="Compact (420×220)">S</button>
+          <button id="sizeMBtn" type="button" title="Standard (580×300)">M</button>
+          <button id="sizeLBtn" type="button" title="Wide (760×380)">L</button>
+          <span class="divider" aria-hidden="true"></span>
           <button id="fontDownBtn" type="button" title="Smaller text">A-</button>
           <button id="fontUpBtn" type="button" title="Larger text">A+</button>
-          <button id="mirrorBtn" type="button" title="Mirror text">Mirror</button>
+          <button id="mirrorBtn" type="button" title="Mirror text">M</button>
           <button id="clickThroughBtn" type="button" title="Allow clicks through window">Ghost</button>
           <button id="closeBtn" type="button" title="Hide floating prompter">×</button>
         </div>
@@ -259,14 +312,15 @@
 
       <div class="footer">
         <div class="slider-group">
-          <span id="wpmLabel" class="mono">160 WPM</span>
+          <span id="wpmLabel" class="mono wpm-label">160 WPM</span>
           <input id="wpmSlider" type="range" min="60" max="300" step="5" value="160" aria-label="Reading speed WPM" />
         </div>
         <div class="slider-group">
-          <span id="opacityLabel" class="mono">85%</span>
-          <input id="opacitySlider" type="range" min="25" max="100" step="5" value="85" aria-label="Window opacity" />
+          <span id="opacityLabel" class="mono opacity-label">Bg 85%</span>
+          <input id="opacitySlider" type="range" min="15" max="100" step="5" value="85" aria-label="Background opacity" />
         </div>
       </div>
+      <div class="resize-grip" aria-hidden="true"></div>
     </div>
 
     <script>
@@ -279,6 +333,11 @@
         const countdownEl = document.getElementById('countdown');
         const playBtn = document.getElementById('playBtn');
         const restartBtn = document.getElementById('restartBtn');
+        const sizeButtons = [
+          { btn: document.getElementById('sizeSBtn'), size: { width: 420, height: 220 } },
+          { btn: document.getElementById('sizeMBtn'), size: { width: 580, height: 300 } },
+          { btn: document.getElementById('sizeLBtn'), size: { width: 760, height: 380 } },
+        ];
         const fontDownBtn = document.getElementById('fontDownBtn');
         const fontUpBtn = document.getElementById('fontUpBtn');
         const mirrorBtn = document.getElementById('mirrorBtn');
@@ -309,6 +368,7 @@
           mirrorText: false,
           countdown: 3,
           readingWidth: 85,
+          windowSize: { width: 580, height: 300 },
           playing: false,
           clickThrough: false,
           countdownTimer: null,
@@ -321,9 +381,19 @@
           return trimmed ? trimmed.split(/\s+/).length : 0;
         }
 
+        function applySizeHighlight() {
+          sizeButtons.forEach(({ btn, size }) => {
+            const match =
+              Math.abs(state.windowSize.width - size.width) <= 24 &&
+              Math.abs(state.windowSize.height - size.height) <= 24;
+            btn.classList.toggle('active', match);
+          });
+        }
+
         function applyVisuals() {
           titleEl.textContent = state.title || 'Untitled script';
-          document.documentElement.style.setProperty('--bg-alpha', (state.bgTransparency / 100).toFixed(2));
+          const bgClamped = Math.min(100, Math.max(15, state.bgTransparency));
+          document.documentElement.style.setProperty('--bg-alpha', (bgClamped / 100).toFixed(2));
           document.documentElement.style.setProperty('--text-color', TEXT_COLORS[state.textColor] || TEXT_COLORS.white);
 
           scriptWrapEl.style.maxWidth = `${Math.max(55, Math.min(100, state.readingWidth))}%`;
@@ -345,12 +415,13 @@
 
           wpmSlider.value = String(state.wpm);
           wpmLabel.textContent = `${state.wpm} WPM`;
-          opacitySlider.value = String(state.bgTransparency);
-          opacityLabel.textContent = `${state.bgTransparency}%`;
+          opacitySlider.value = String(bgClamped);
+          opacityLabel.textContent = `Bg ${bgClamped}%`;
           mirrorBtn.classList.toggle('active', state.mirrorText);
           clickThroughBtn.classList.toggle('active', state.clickThrough);
           shellEl.classList.toggle('click-through', state.clickThrough);
           playBtn.textContent = state.playing ? 'Pause' : 'Play';
+          applySizeHighlight();
         }
 
         function stopCountdown() {
@@ -441,17 +512,27 @@
 
         playBtn.addEventListener('click', togglePlay);
         restartBtn.addEventListener('click', restart);
+        sizeButtons.forEach(({ btn, size }) => {
+          btn.addEventListener('click', () => {
+            state.windowSize = { ...size };
+            applySizeHighlight();
+            window.reedPrompter?.setSize(size);
+          });
+        });
         fontDownBtn.addEventListener('click', () => {
           state.fontSize = Math.max(20, state.fontSize - 2);
           applyVisuals();
+          window.reedPrompter?.notifySettingsChange({ fontSize: state.fontSize });
         });
         fontUpBtn.addEventListener('click', () => {
           state.fontSize = Math.min(48, state.fontSize + 2);
           applyVisuals();
+          window.reedPrompter?.notifySettingsChange({ fontSize: state.fontSize });
         });
         mirrorBtn.addEventListener('click', () => {
           state.mirrorText = !state.mirrorText;
           applyVisuals();
+          window.reedPrompter?.notifySettingsChange({ mirrorText: state.mirrorText });
         });
         clickThroughBtn.addEventListener('click', () => {
           const next = !state.clickThrough;
@@ -469,11 +550,13 @@
         wpmSlider.addEventListener('input', (e) => {
           state.wpm = Number(e.target.value);
           wpmLabel.textContent = `${state.wpm} WPM`;
+          window.reedPrompter?.notifySettingsChange({ wpm: state.wpm });
         });
         opacitySlider.addEventListener('input', (e) => {
           state.bgTransparency = Number(e.target.value);
-          opacityLabel.textContent = `${state.bgTransparency}%`;
+          opacityLabel.textContent = `Bg ${state.bgTransparency}%`;
           document.documentElement.style.setProperty('--bg-alpha', (state.bgTransparency / 100).toFixed(2));
+          window.reedPrompter?.notifySettingsChange({ bgTransparency: state.bgTransparency });
         });
         viewportEl.addEventListener('click', togglePlay);
 
@@ -487,13 +570,16 @@
             e.preventDefault();
             state.wpm = Math.min(300, state.wpm + 5);
             applyVisuals();
+            window.reedPrompter?.notifySettingsChange({ wpm: state.wpm });
           } else if (e.key === 'ArrowDown') {
             e.preventDefault();
             state.wpm = Math.max(60, state.wpm - 5);
             applyVisuals();
+            window.reedPrompter?.notifySettingsChange({ wpm: state.wpm });
           } else if (e.key === 'm' || e.key === 'M') {
             state.mirrorText = !state.mirrorText;
             applyVisuals();
+            window.reedPrompter?.notifySettingsChange({ mirrorText: state.mirrorText });
           } else if (e.key === 'Escape') {
             window.reedPrompter?.close();
           }
@@ -511,10 +597,14 @@
           });
 
           window.reedPrompter.onState((s) => {
-            if (s && typeof s.clickThrough === 'boolean') {
+            if (!s) return;
+            if (typeof s.clickThrough === 'boolean') {
               state.clickThrough = s.clickThrough;
-              applyVisuals();
             }
+            if (s.windowSize && typeof s.windowSize.width === 'number' && typeof s.windowSize.height === 'number') {
+              state.windowSize = { ...s.windowSize };
+            }
+            applyVisuals();
           });
 
           window.reedPrompter.onCommand((cmd) => {
@@ -524,9 +614,11 @@
             else if (cmd.type === 'wpm-delta') {
               state.wpm = Math.min(300, Math.max(60, state.wpm + (Number(cmd.delta) || 0)));
               applyVisuals();
+              window.reedPrompter?.notifySettingsChange({ wpm: state.wpm });
             } else if (cmd.type === 'toggle-mirror') {
               state.mirrorText = !state.mirrorText;
               applyVisuals();
+              window.reedPrompter?.notifySettingsChange({ mirrorText: state.mirrorText });
             }
           });
         }

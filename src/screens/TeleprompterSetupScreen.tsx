@@ -2,6 +2,7 @@ import React from 'react';
 import { AppShell } from '../components/AppShell';
 import { ToggleSwitch } from '../components/ToggleSwitch';
 import { useDesktopPrompter } from '../hooks/useDesktopPrompter';
+import { FLOAT_SIZE_LIMITS, FLOAT_SIZE_PRESETS } from '../hooks/useFloatWindowSize';
 import type {
   CountdownOption,
   FontWeightOption,
@@ -37,8 +38,15 @@ export function TeleprompterSetupScreen({
 }: TeleprompterSetupScreenProps) {
   const words = script ? countWords(script.body) : 0;
   const est = formatDuration(estimateSeconds(words, settings.wpm));
-  const { isFloatingOpen, floatError, clearFloatError, toggleFloatingPrompter } =
-    useDesktopPrompter(script, settings, onUpdateSettings);
+  const {
+    isDesktop,
+    isFloatingOpen,
+    floatSize,
+    setFloatWindowSize,
+    floatError,
+    clearFloatError,
+    toggleFloatingPrompter,
+  } = useDesktopPrompter(script, settings, onUpdateSettings);
 
   return (
     <AppShell
@@ -342,7 +350,7 @@ export function TeleprompterSetupScreen({
               <div className="flex flex-col gap-2 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
                 <div className="flex items-center justify-between">
                   <span className="font-body text-[14px] text-light-on-surface dark:text-dark-on-surface">
-                    Background transparency
+                    Background opacity
                   </span>
                   <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                     {settings.bgTransparency}%
@@ -350,13 +358,82 @@ export function TeleprompterSetupScreen({
                 </div>
                 <input
                   type="range"
-                  min={25}
+                  min={15}
                   max={100}
                   step={5}
                   value={settings.bgTransparency}
                   onChange={(e) => onUpdateSettings({ bgTransparency: Number(e.target.value) })}
                   className="reed-slider w-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary"
                 />
+                {!isDesktop && (
+                  <p className="font-body text-[11px] leading-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Full see-through glass over your laptop camera requires the native desktop app in desktop/.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div className="flex items-center justify-between">
+                  <span className="font-body text-[14px] text-light-on-surface dark:text-dark-on-surface">
+                    Floating window size
+                  </span>
+                  <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                    {floatSize.width} × {floatSize.height}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {FLOAT_SIZE_PRESETS.map((preset) => {
+                    const active =
+                      Math.abs(floatSize.width - preset.size.width) <= 24 &&
+                      Math.abs(floatSize.height - preset.size.height) <= 24;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setFloatWindowSize(preset.size)}
+                        className={`min-h-[34px] py-1 rounded-[4px] border font-label text-[12px] font-semibold transition-colors ${
+                          active
+                            ? 'bg-light-primary border-light-primary text-light-on-primary dark:bg-dark-primary dark:border-dark-primary dark:text-dark-on-primary'
+                            : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <label className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      <span>Width</span>
+                      <span>{floatSize.width}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={FLOAT_SIZE_LIMITS.minWidth}
+                      max={FLOAT_SIZE_LIMITS.maxWidth}
+                      step={20}
+                      value={floatSize.width}
+                      onChange={(e) => setFloatWindowSize({ width: Number(e.target.value) })}
+                      className="reed-slider w-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      <span>Height</span>
+                      <span>{floatSize.height}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={FLOAT_SIZE_LIMITS.minHeight}
+                      max={FLOAT_SIZE_LIMITS.maxHeight}
+                      step={20}
+                      value={floatSize.height}
+                      onChange={(e) => setFloatWindowSize({ height: Number(e.target.value) })}
+                      className="reed-slider w-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary"
+                    />
+                  </label>
+                </div>
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">

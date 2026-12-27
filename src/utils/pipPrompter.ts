@@ -1,4 +1,6 @@
 import type { Script, StudioSettings } from '../types/reed';
+import type { ReedFloatSize } from '../types/desktop';
+import { FLOAT_SIZE_PRESETS, clampFloatSize } from '../hooks/useFloatWindowSize';
 
 const TEXT_COLORS: Record<StudioSettings['textColor'], string> = {
   white: '#F9FAF6',
@@ -8,6 +10,9 @@ const TEXT_COLORS: Record<StudioSettings['textColor'], string> = {
 
 const STYLES = `
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-alpha: 0.85;
+  }
   html, body {
     width: 100%;
     height: 100%;
@@ -23,22 +28,23 @@ const STYLES = `
     display: flex;
     flex-direction: column;
     position: relative;
+    background: rgba(18, 20, 18, var(--bg-alpha));
   }
   .toolbar {
     height: 40px;
-    padding: 0 10px 0 12px;
+    padding: 0 8px 0 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     border-bottom: 1px solid rgba(249, 250, 246, 0.12);
-    background: #171A17;
+    background: rgba(23, 26, 23, calc(0.28 + var(--bg-alpha) * 0.72));
     flex-shrink: 0;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-width: 0;
   }
   .dot {
@@ -59,18 +65,24 @@ const STYLES = `
   .controls {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     flex-shrink: 0;
+  }
+  .divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(249, 250, 246, 0.14);
+    margin: 0 2px;
   }
   button {
     appearance: none;
     border: 1px solid rgba(249, 250, 246, 0.18);
     background: rgba(249, 250, 246, 0.06);
     color: #F9FAF6;
-    border-radius: 6px;
-    height: 26px;
-    min-width: 26px;
-    padding: 0 8px;
+    border-radius: 5px;
+    height: 25px;
+    min-width: 24px;
+    padding: 0 6px;
     font-size: 11px;
     font-weight: 600;
     font-family: inherit;
@@ -84,10 +96,12 @@ const STYLES = `
     background: #A5D0B9;
     color: #122119;
     border-color: #A5D0B9;
+    padding: 0 8px;
   }
   button.active {
     border-color: #A5D0B9;
     color: #A5D0B9;
+    background: rgba(165, 208, 185, 0.14);
   }
   .viewport {
     position: relative;
@@ -130,56 +144,86 @@ const STYLES = `
   }
   .countdown {
     position: fixed;
-    inset: 40px 0 36px 0;
+    inset: 40px 0 38px 0;
     display: none;
     align-items: center;
     justify-content: center;
     font-size: 72px;
     font-weight: 700;
     color: #A5D0B9;
-    background: rgba(18, 20, 18, 0.7);
+    background: rgba(18, 20, 18, 0.72);
     pointer-events: none;
     z-index: 5;
     font-variant-numeric: tabular-nums;
   }
   .countdown.visible { display: flex; }
   .footer {
-    height: 36px;
+    height: 38px;
     padding: 0 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     border-top: 1px solid rgba(249, 250, 246, 0.12);
-    background: #171A17;
+    background: rgba(23, 26, 23, calc(0.28 + var(--bg-alpha) * 0.72));
     font-size: 11px;
-    color: rgba(249, 250, 246, 0.8);
+    color: rgba(249, 250, 246, 0.85);
     flex-shrink: 0;
+    flex-wrap: nowrap;
   }
   .group {
     display: flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
   }
   .mono {
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
-    min-width: 58px;
+    white-space: nowrap;
+  }
+  .slider-label {
+    min-width: 56px;
+  }
+  .opacity-label {
+    min-width: 50px;
+    text-align: right;
   }
   input[type="range"] {
-    width: 96px;
+    width: 78px;
     accent-color: #A5D0B9;
     cursor: pointer;
   }
-  .hint {
-    color: rgba(249, 250, 246, 0.52);
-    font-size: 11px;
+  .bg-checker {
+    position: absolute;
+    inset: 40px 0 38px 0;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.035) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.035) 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .viewport { z-index: 1; }
+  .note {
+    font-size: 10px;
+    color: rgba(249, 250, 246, 0.55);
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    .title { display: none; }
+    .note { display: none; }
+    input[type="range"] { width: 58px; }
   }
 `;
 
 export interface PipController {
   win: Window;
   update: (script: Script | null, settings: StudioSettings) => void;
+  resize: (size: ReedFloatSize) => void;
   close: () => void;
 }
 
@@ -187,7 +231,9 @@ export function mountDocumentPipPrompter(
   pipWin: Window,
   initialScript: Script | null,
   initialSettings: StudioSettings,
+  initialSize: ReedFloatSize,
   onSettingsChange?: (patch: Partial<StudioSettings>) => void,
+  onSizeChange?: (size: ReedFloatSize) => void,
   onClose?: () => void
 ): PipController {
   const doc = pipWin.document;
@@ -225,15 +271,31 @@ export function mountDocumentPipPrompter(
     return btn;
   };
 
+  const makeDivider = () => {
+    const d = doc.createElement('span');
+    d.className = 'divider';
+    d.setAttribute('aria-hidden', 'true');
+    return d;
+  };
+
   const playBtn = makeBtn('Play', 'Play / Pause (Space)', 'primary');
   const restartBtn = makeBtn('↺', 'Restart (R)');
   const fontDownBtn = makeBtn('A-', 'Smaller text');
   const fontUpBtn = makeBtn('A+', 'Larger text');
-  const mirrorBtn = makeBtn('Mirror', 'Mirror text (M)');
+  const mirrorBtn = makeBtn('M', 'Mirror text (M)');
   const closeBtn = makeBtn('×', 'Close floating window');
+
+  const sizeButtons = FLOAT_SIZE_PRESETS.map((preset) => {
+    const btn = makeBtn(preset.short, `${preset.label} (${preset.size.width}×${preset.size.height})`);
+    btn.dataset.preset = preset.id;
+    return { preset, btn };
+  });
 
   controls.appendChild(playBtn);
   controls.appendChild(restartBtn);
+  controls.appendChild(makeDivider());
+  sizeButtons.forEach(({ btn }) => controls.appendChild(btn));
+  controls.appendChild(makeDivider());
   controls.appendChild(fontDownBtn);
   controls.appendChild(fontUpBtn);
   controls.appendChild(mirrorBtn);
@@ -241,6 +303,11 @@ export function mountDocumentPipPrompter(
 
   toolbar.appendChild(brand);
   toolbar.appendChild(controls);
+
+  // Subtle transparency reference grid visible as background opacity lowers
+  const checker = doc.createElement('div');
+  checker.className = 'bg-checker';
+  checker.setAttribute('aria-hidden', 'true');
 
   // Viewport
   const viewport = doc.createElement('div');
@@ -265,7 +332,7 @@ export function mountDocumentPipPrompter(
   const wpmGroup = doc.createElement('div');
   wpmGroup.className = 'group';
   const wpmLabel = doc.createElement('span');
-  wpmLabel.className = 'mono';
+  wpmLabel.className = 'mono slider-label';
   const wpmSlider = doc.createElement('input');
   wpmSlider.type = 'range';
   wpmSlider.min = '60';
@@ -275,14 +342,25 @@ export function mountDocumentPipPrompter(
   wpmGroup.appendChild(wpmLabel);
   wpmGroup.appendChild(wpmSlider);
 
-  const hint = doc.createElement('span');
-  hint.className = 'hint';
-  hint.textContent = 'Stays above camera & apps';
+  const opacityGroup = doc.createElement('div');
+  opacityGroup.className = 'group';
+  const opacityLabel = doc.createElement('span');
+  opacityLabel.className = 'mono opacity-label';
+  const opacitySlider = doc.createElement('input');
+  opacitySlider.type = 'range';
+  opacitySlider.min = '15';
+  opacitySlider.max = '100';
+  opacitySlider.step = '5';
+  opacitySlider.setAttribute('aria-label', 'Background opacity');
+  opacitySlider.title = 'Adjust background opacity (full see-through desktop glass requires the native /desktop/ app)';
+  opacityGroup.appendChild(opacityLabel);
+  opacityGroup.appendChild(opacitySlider);
 
   footer.appendChild(wpmGroup);
-  footer.appendChild(hint);
+  footer.appendChild(opacityGroup);
 
   shell.appendChild(toolbar);
+  shell.appendChild(checker);
   shell.appendChild(viewport);
   shell.appendChild(guide);
   shell.appendChild(countdownEl);
@@ -291,15 +369,37 @@ export function mountDocumentPipPrompter(
 
   let currentScript = initialScript;
   let currentSettings = { ...initialSettings };
+  let currentSize = clampFloatSize(initialSize);
   let playing = false;
   let rafId: number | null = null;
   let lastTs = 0;
   let countdownTimer: number | null = null;
+  let resizeTimer: number | null = null;
   let closed = false;
 
   const countWords = (text: string) => {
     const t = text.trim();
     return t ? t.split(/\s+/).length : 0;
+  };
+
+  const applySizeHighlight = () => {
+    sizeButtons.forEach(({ preset, btn }) => {
+      const match =
+        Math.abs(currentSize.width - preset.size.width) <= 24 &&
+        Math.abs(currentSize.height - preset.size.height) <= 24;
+      btn.classList.toggle('active', match);
+    });
+  };
+
+  const applyOpacity = () => {
+    const clamped = Math.min(100, Math.max(15, currentSettings.bgTransparency));
+    const alpha = clamped / 100;
+    doc.documentElement.style.setProperty('--bg-alpha', alpha.toFixed(2));
+    opacitySlider.value = String(clamped);
+    opacityLabel.textContent = `Bg ${clamped}%`;
+    // Dim the reading backing subtly to preview transparency clearly inside browser PiP
+    shell.style.background = `rgba(18, 20, 18, ${alpha.toFixed(2)})`;
+    checker.style.opacity = clamped < 95 ? '1' : '0';
   };
 
   const applyVisuals = () => {
@@ -326,6 +426,19 @@ export function mountDocumentPipPrompter(
     wpmLabel.textContent = `${currentSettings.wpm} WPM`;
     mirrorBtn.classList.toggle('active', currentSettings.mirrorText);
     playBtn.textContent = playing ? 'Pause' : 'Play';
+    applyOpacity();
+    applySizeHighlight();
+  };
+
+  const applyWindowResize = (size: ReedFloatSize) => {
+    const clamped = clampFloatSize(size);
+    currentSize = clamped;
+    try {
+      pipWin.resizeTo(clamped.width, clamped.height);
+    } catch {
+      // Some window managers restrict programmatic resize on PiP windows.
+    }
+    applySizeHighlight();
   };
 
   const stopCountdown = () => {
@@ -418,6 +531,10 @@ export function mountDocumentPipPrompter(
     closed = true;
     stopCountdown();
     stopLoop();
+    if (resizeTimer !== null) {
+      pipWin.clearTimeout(resizeTimer);
+      resizeTimer = null;
+    }
     playing = false;
     onClose?.();
   };
@@ -425,6 +542,13 @@ export function mountDocumentPipPrompter(
   playBtn.addEventListener('click', togglePlay);
   restartBtn.addEventListener('click', restart);
   viewport.addEventListener('click', togglePlay);
+
+  sizeButtons.forEach(({ preset, btn }) => {
+    btn.addEventListener('click', () => {
+      applyWindowResize(preset.size);
+      onSizeChange?.(preset.size);
+    });
+  });
 
   fontDownBtn.addEventListener('click', () => {
     const fontSize = Math.max(20, currentSettings.fontSize - 2);
@@ -454,9 +578,31 @@ export function mountDocumentPipPrompter(
     onSettingsChange?.({ wpm });
   });
 
+  opacitySlider.addEventListener('input', () => {
+    const bgTransparency = Number(opacitySlider.value);
+    currentSettings.bgTransparency = bgTransparency;
+    applyOpacity();
+    onSettingsChange?.({ bgTransparency });
+  });
+
   closeBtn.addEventListener('click', () => {
     cleanup();
     pipWin.close();
+  });
+
+  pipWin.addEventListener('resize', () => {
+    if (resizeTimer !== null) pipWin.clearTimeout(resizeTimer);
+    resizeTimer = pipWin.setTimeout(() => {
+      resizeTimer = null;
+      if (closed || pipWin.closed) return;
+      const next = clampFloatSize({
+        width: pipWin.outerWidth || pipWin.innerWidth,
+        height: pipWin.outerHeight || pipWin.innerHeight,
+      });
+      currentSize = next;
+      applySizeHighlight();
+      onSizeChange?.(next);
+    }, 180);
   });
 
   pipWin.addEventListener('keydown', (e) => {
@@ -499,6 +645,10 @@ export function mountDocumentPipPrompter(
       currentScript = script;
       currentSettings = { ...settings };
       applyVisuals();
+    },
+    resize(size) {
+      if (closed || pipWin.closed) return;
+      applyWindowResize(size);
     },
     close() {
       cleanup();

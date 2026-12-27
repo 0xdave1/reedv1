@@ -334,13 +334,13 @@ export function SettingsScreen({
 
               <div className="flex items-center justify-between px-4 py-3.5 gap-3">
                 <span className="font-body text-[14px] text-light-on-surface dark:text-dark-on-surface">
-                  Background transparency
+                  Background opacity
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    aria-label="Decrease transparency"
-                    onClick={() => onUpdateSettings({ bgTransparency: Math.max(25, settings.bgTransparency - 5) })}
+                    aria-label="Decrease background opacity"
+                    onClick={() => onUpdateSettings({ bgTransparency: Math.max(15, settings.bgTransparency - 5) })}
                     className="w-7 h-7 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-[13px]"
                   >
                     −
@@ -350,7 +350,7 @@ export function SettingsScreen({
                   </span>
                   <button
                     type="button"
-                    aria-label="Increase transparency"
+                    aria-label="Increase background opacity"
                     onClick={() => onUpdateSettings({ bgTransparency: Math.min(100, settings.bgTransparency + 5) })}
                     className="w-7 h-7 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-[13px]"
                   >

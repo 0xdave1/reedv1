@@ -1,8 +1,14 @@
 import type { StudioSettings } from './reed';
 
+export interface ReedFloatSize {
+  width: number;
+  height: number;
+}
+
 export interface ReedPrompterPayload {
   title: string;
   body: string;
+  windowSize?: ReedFloatSize;
   settings: Pick<
     StudioSettings,
     | 'wpm'
@@ -33,9 +39,14 @@ export interface ReedDesktopAPI {
   openPrompter: (payload: ReedPrompterPayload) => Promise<ReedDesktopState>;
   closePrompter: () => Promise<ReedDesktopState>;
   syncPrompter: (payload: ReedPrompterPayload) => void;
+  setPrompterSize: (size: ReedFloatSize) => void;
   toggleAlwaysOnTop: () => Promise<boolean>;
   toggleClickThrough: () => Promise<boolean>;
   onStateChange: (listener: (state: ReedDesktopState) => void) => () => void;
+  onPrompterSettingsChange: (
+    listener: (patch: Partial<StudioSettings>) => void
+  ) => () => void;
+  onPrompterSizeChange: (listener: (size: ReedFloatSize) => void) => () => void;
 }
 
 declare global {

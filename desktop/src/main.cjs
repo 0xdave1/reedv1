@@ -60,6 +60,9 @@ let currentPayload = {
   },
 };
 
+let currentWindowSize = { width: 580, height: 300 };
+let isProgrammaticResize = false;
+
 const desktopState = {
   prompterOpen: false,
   alwaysOnTop: true,
@@ -71,6 +74,26 @@ function sanitizeNumber(value, min, max, fallback) {
   const num = Number(value);
   if (!Number.isFinite(num)) return fallback;
   return Math.min(max, Math.max(min, num));
+}
+
+function sanitizeWindowSize(raw) {
+  if (!raw || typeof raw !== 'object') return currentWindowSize;
+  return {
+    width: Math.round(sanitizeNumber(raw.width, 320, 1080, currentWindowSize.width)),
+    height: Math.round(sanitizeNumber(raw.height, 160, 620, currentWindowSize.height)),
+  };
+}
+
+function sanitizeSettingsPatch(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const patch = {};
+  if (raw.wpm !== undefined) patch.wpm = Math.round(sanitizeNumber(raw.wpm, 60, 300, currentPayload.settings.wpm));
+  if (raw.fontSize !== undefined) patch.fontSize = Math.round(sanitizeNumber(raw.fontSize, 20, 48, currentPayload.settings.fontSize));
+  if (raw.bgTransparency !== undefined) {
+    patch.bgTransparency = Math.round(sanitizeNumber(raw.bgTransparency, 15, 100, currentPayload.settings.bgTransparency));
+  }
+  if (typeof raw.mirrorText === 'boolean') patch.mirrorText = raw.mirrorText;
+  return Object.keys(patch).length > 0 ? patch : null;
 }
 
 function sanitizePayload(raw) {
@@ -98,7 +121,7 @@ function sanitizePayload(raw) {
       textAlign: allowedAlign.includes(s.textAlign) ? s.textAlign : currentPayload.settings.textAlign,
       lineSpacing: allowedSpacing.includes(spacing) ? spacing : currentPayload.settings.lineSpacing,
       textColor: allowedColors.includes(s.textColor) ? s.textColor : currentPayload.settings.textColor,
-      bgTransparency: sanitizeNumber(s.bgTransparency, 25, 100, currentPayload.settings.bgTransparency),
+      bgTransparency: sanitizeNumber(s.bgTransparency, 15, 100, currentPayload.settings.bgTransparency),
       mirrorText: Boolean(s.mirrorText),
       countdown: allowedCountdowns.includes(countdown) ? countdown : currentPayload.settings.countdown,
       readingWidth: sanitizeNumber(s.readingWidth, 60, 100, currentPayload.settings.readingWidth),
@@ -269,6 +292,41 @@ function createMainWindow(url) {
   return win;
 }
 
+function applyPrompterSize(rawSize) {
+  const next = sanitizeWindowSize(rawSize);
+  currentWindowSize = next;
+  if (prompterWindow && !prompterWindow.isDestroyed()) {
+    const bounds = prompterWindow.getBounds();
+    const display = screen.getDisplayMatching(bounds);
+    const workArea = display.workArea;
+    const centerX = bounds.x + Math.round(bounds.width / 2);
+    const targetX = Math.max(
+      workArea.x,
+      Math.min(workArea.x + workArea.width - next.width, centerX - Math.round(next.width / 2))
+    );
+    const targetY = Math.max(
+      workArea.y,
+      Math.min(workArea.y + workArea.height - next.height, bounds.y)
+    );
+    isProgrammaticResize = true;
+    prompterWindow.setBounds({ x: targetX, y: targetY, width: next.width, height: next.height });
+    setTimeout(() => {
+      isProgrammaticResize = false;
+    }, 80);
+  }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('reed:prompter-size-change', { ...next });
+  }
+  if (prompterWindow && !prompterWindow.isDestroyed() && !prompterWindow.webContents.isLoading()) {
+    prompterWindow.webContents.send('prompter:state', {
+      alwaysOnTop: desktopState.alwaysOnTop,
+      clickThrough: desktopState.clickThrough,
+      windowSize: { ...next },
+    });
+  }
+  return next;
+}
+
 function createPrompterWindow() {
   if (prompterWindow && !prompterWindow.isDestroyed()) {
     return prompterWindow;
@@ -276,16 +334,18 @@ function createPrompterWindow() {
 
   const primary = screen.getPrimaryDisplay();
   const workArea = primary.workArea;
-  const width = Math.min(720, Math.max(460, Math.round(workArea.width * 0.5)));
-  const height = Math.min(340, Math.max(220, Math.round(workArea.height * 0.34)));
+  const width = Math.min(workArea.width, currentWindowSize.width);
+  const height = Math.min(workArea.height, currentWindowSize.height);
   const x = Math.round(workArea.x + (workArea.width - width) / 2);
   const y = Math.round(workArea.y + 12);
 
   const win = new BrowserWindow({
     width,
     height,
-    minWidth: 340,
+    minWidth: 320,
     minHeight: 160,
+    maxWidth: 1080,
+    maxHeight: 620,
     x,
     y,
     frame: false,
@@ -313,6 +373,21 @@ function createPrompterWindow() {
 
   win.on('show', broadcastState);
   win.on('hide', broadcastState);
+  win.on('resize', () => {
+    if (isProgrammaticResize || win.isDestroyed()) return;
+    const { width: w, height: h } = win.getBounds();
+    currentWindowSize = sanitizeWindowSize({ width: w, height: h });
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('reed:prompter-size-change', { ...currentWindowSize });
+    }
+    if (!win.webContents.isLoading()) {
+      win.webContents.send('prompter:state', {
+        alwaysOnTop: desktopState.alwaysOnTop,
+        clickThrough: desktopState.clickThrough,
+        windowSize: { ...currentWindowSize },
+      });
+    }
+  });
   win.on('closed', () => {
     prompterWindow = null;
     desktopState.prompterOpen = false;
@@ -325,6 +400,7 @@ function createPrompterWindow() {
     win.webContents.send('prompter:state', {
       alwaysOnTop: desktopState.alwaysOnTop,
       clickThrough: desktopState.clickThrough,
+      windowSize: { ...currentWindowSize },
     });
   });
 
@@ -336,8 +412,14 @@ function createPrompterWindow() {
 function showPrompter(payload) {
   if (payload) {
     currentPayload = sanitizePayload(payload);
+    if (payload.windowSize) {
+      currentWindowSize = sanitizeWindowSize(payload.windowSize);
+    }
   }
   const win = createPrompterWindow();
+  if (payload?.windowSize) {
+    applyPrompterSize(payload.windowSize);
+  }
   if (desktopState.clickThrough) {
     win.showInactive();
   } else {
@@ -493,6 +575,9 @@ function registerIpcHandlers() {
       prompterWindow.webContents.send('prompter:update', currentPayload);
     }
   });
+  ipcMain.on('reed:set-prompter-size', (_event, size) => {
+    applyPrompterSize(size);
+  });
   ipcMain.handle('reed:toggle-always-on-top', () => setAlwaysOnTop(!desktopState.alwaysOnTop));
   ipcMain.handle('reed:toggle-click-through', () => setClickThrough(!desktopState.clickThrough));
 
@@ -502,6 +587,20 @@ function registerIpcHandlers() {
   });
   ipcMain.on('prompter:set-click-through', (_event, enabled) => {
     setClickThrough(enabled);
+  });
+  ipcMain.on('prompter:set-size', (_event, size) => {
+    applyPrompterSize(size);
+  });
+  ipcMain.on('prompter:settings-change', (_event, rawPatch) => {
+    const patch = sanitizeSettingsPatch(rawPatch);
+    if (!patch) return;
+    currentPayload = {
+      ...currentPayload,
+      settings: { ...currentPayload.settings, ...patch },
+    };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('reed:prompter-settings-change', patch);
+    }
   });
   ipcMain.on('prompter:focus-studio', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {

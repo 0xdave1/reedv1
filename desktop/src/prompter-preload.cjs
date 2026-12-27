@@ -5,6 +5,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('reedPrompter', {
   close: () => ipcRenderer.send('prompter:close'),
   setClickThrough: (enabled) => ipcRenderer.send('prompter:set-click-through', Boolean(enabled)),
+  setSize: (size) => ipcRenderer.send('prompter:set-size', size),
+  notifySettingsChange: (patch) => ipcRenderer.send('prompter:settings-change', patch),
   focusStudio: () => ipcRenderer.send('prompter:focus-studio'),
   onUpdate: (listener) => {
     if (typeof listener !== 'function') return () => {};

@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import type { Script, StudioSettings } from '../types/reed';
-import type { ReedDesktopState, ReedPrompterPayload } from '../types/desktop';
+import type { ReedDesktopState, ReedFloatSize, ReedPrompterPayload } from '../types/desktop';
 import { mountDocumentPipPrompter, type PipController } from '../utils/pipPrompter';
+import { useFloatWindowSize } from './useFloatWindowSize';
 
 export type FloatMode = 'electron' | 'pip' | 'unsupported';
 
@@ -15,11 +16,13 @@ function notifyPipListeners(isOpen: boolean) {
 
 export function buildPrompterPayload(
   script: Script | null,
-  settings: StudioSettings
+  settings: StudioSettings,
+  windowSize?: ReedFloatSize
 ): ReedPrompterPayload {
   return {
     title: script?.title ?? 'Untitled script',
     body: script?.body ?? '',
+    windowSize,
     settings: {
       wpm: settings.wpm,
       fontSize: settings.fontSize,
@@ -52,6 +55,7 @@ export function useDesktopPrompter(
   const floatMode = detectFloatMode();
   const isDesktop = floatMode === 'electron';
   const [floatError, setFloatError] = useState<string | null>(null);
+  const { floatSize, updateFloatSize } = useFloatWindowSize();
 
   const [desktopState, setDesktopState] = useState<ReedDesktopState>({
     prompterOpen: false,
@@ -66,22 +70,32 @@ export function useDesktopPrompter(
 
   const onUpdateSettingsRef = useRef(onUpdateSettings);
   onUpdateSettingsRef.current = onUpdateSettings;
+  const floatSizeRef = useRef(floatSize);
+  floatSizeRef.current = floatSize;
 
-  // Subscribe to Electron desktop state
+  // Subscribe to Electron desktop state and bidirectional settings/size updates
   useEffect(() => {
     if (!electronApi) return;
     let active = true;
     void electronApi.getState().then((initial) => {
       if (active) setDesktopState(initial);
     });
-    const unsubscribe = electronApi.onStateChange((next) => {
+    const unsubscribeState = electronApi.onStateChange((next) => {
       setDesktopState(next);
+    });
+    const unsubscribeSettings = electronApi.onPrompterSettingsChange((patch) => {
+      onUpdateSettingsRef.current?.(patch);
+    });
+    const unsubscribeSize = electronApi.onPrompterSizeChange((nextSize) => {
+      updateFloatSize(nextSize);
     });
     return () => {
       active = false;
-      unsubscribe();
+      unsubscribeState();
+      unsubscribeSettings();
+      unsubscribeSize();
     };
-  }, [electronApi]);
+  }, [electronApi, updateFloatSize]);
 
   // Subscribe to shared Document PiP window open/close state
   useEffect(() => {
@@ -105,6 +119,19 @@ export function useDesktopPrompter(
 
   const isFloatingOpen = isDesktop ? desktopState.prompterOpen : pipOpen;
 
+  const setFloatWindowSize = useCallback(
+    (patch: Partial<ReedFloatSize>) => {
+      const next = updateFloatSize(patch);
+      if (electronApi && desktopState.prompterOpen) {
+        electronApi.setPrompterSize(next);
+      }
+      if (activePipController && !activePipController.win.closed) {
+        activePipController.resize(next);
+      }
+    },
+    [electronApi, desktopState.prompterOpen, updateFloatSize]
+  );
+
   const toggleFloatingPrompter = useCallback(async () => {
     setFloatError(null);
 
@@ -113,7 +140,9 @@ export function useDesktopPrompter(
         const next = await electronApi.closePrompter();
         setDesktopState(next);
       } else {
-        const next = await electronApi.openPrompter(buildPrompterPayload(script, settings));
+        const next = await electronApi.openPrompter(
+          buildPrompterPayload(script, settings, floatSizeRef.current)
+        );
         setDesktopState(next);
       }
       return;
@@ -135,9 +164,10 @@ export function useDesktopPrompter(
     }
 
     try {
+      const initialSize = floatSizeRef.current;
       const pipWin = await pipApi.requestWindow({
-        width: 560,
-        height: 300,
+        width: initialSize.width,
+        height: initialSize.height,
         disallowReturnToOpener: false,
       });
 
@@ -145,7 +175,9 @@ export function useDesktopPrompter(
         pipWin,
         script,
         settings,
+        initialSize,
         (patch) => onUpdateSettingsRef.current?.(patch),
+        (nextSize) => updateFloatSize(nextSize),
         () => {
           if (activePipController?.win === pipWin) {
             activePipController = null;
@@ -167,7 +199,7 @@ export function useDesktopPrompter(
         setFloatError(msg);
       }
     }
-  }, [electronApi, desktopState.prompterOpen, script, settings]);
+  }, [electronApi, desktopState.prompterOpen, script, settings, updateFloatSize]);
 
   const clearFloatError = useCallback(() => setFloatError(null), []);
 
@@ -177,6 +209,8 @@ export function useDesktopPrompter(
     canFloatInBrowser: floatMode === 'pip',
     isFloatingOpen,
     desktopState,
+    floatSize,
+    setFloatWindowSize,
     floatError,
     clearFloatError,
     toggleFloatingPrompter,
