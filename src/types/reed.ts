@@ -8,6 +8,7 @@ export type ScreenId =
   | 'reading-studio'
   | 'android-floating'
   | 'ios-camera'
+  | 'live-translate'
   | 'recording-review'
   | 'settings';
 

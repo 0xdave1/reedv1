@@ -16,6 +16,7 @@ import { ReadingStudioScreen } from './screens/ReadingStudioScreen';
 import { AndroidFloatingScreen } from './screens/AndroidFloatingScreen';
 import { IOSCameraStudioScreen } from './screens/IOSCameraStudioScreen';
 import { RecordingReviewScreen } from './screens/RecordingReviewScreen';
+import { LiveTranslationScreen } from './screens/LiveTranslationScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
 
@@ -60,6 +61,16 @@ export default function App() {
     store.setHasOnboarded(true);
     navigate('home');
   }, [store, navigate]);
+
+  const handleSaveTranslationAsScript = useCallback(
+    (title: string, body: string) => {
+      const created = store.createScript();
+      store.saveScript(created.id, title, body);
+      setEditorBackTarget('scripts');
+      navigate('editor');
+    },
+    [store, navigate]
+  );
 
   let content: React.ReactNode;
   switch (screen) {
@@ -180,6 +191,17 @@ export default function App() {
           script={store.activeScript}
           onNavigate={navigate}
           onDeleteTake={store.clearLastTake}
+        />
+      );
+      break;
+
+    case 'live-translate':
+      content = (
+        <LiveTranslationScreen
+          script={store.activeScript}
+          onNavigate={navigate}
+          onCreateScript={handleCreateScript}
+          onSaveTranslationAsScript={handleSaveTranslationAsScript}
         />
       );
       break;

@@ -478,6 +478,14 @@ export function TeleprompterSetupScreen({
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
               <span>{isFloatingOpen ? 'Close floating window' : 'Float over desktop'}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('live-translate')}
+              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors whitespace-nowrap shrink-0"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
+              <span>Live translate</span>
+            </button>
             <div className="grid grid-cols-2 gap-2.5 lg:flex lg:gap-3">
               <button
                 type="button"

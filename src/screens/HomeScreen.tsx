@@ -85,6 +85,14 @@ export function HomeScreen({
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
               <span>Open Studio</span>
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('live-translate')}
+              className="lg:hidden sm:col-span-2 min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[4px] bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-[14px] font-semibold transition-colors hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high whitespace-nowrap shrink-0"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
+              <span>Live translation</span>
+            </button>
           </div>
         </section>
 
@@ -232,7 +240,7 @@ export function HomeScreen({
         </section>
 
         {/* Desktop quick studio modes strip (gives balanced visual presence on wide viewports) */}
-        <section className="hidden lg:grid lg:grid-cols-3 gap-4 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <section className="hidden lg:grid lg:grid-cols-4 gap-4 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
           <button
             type="button"
             onClick={() => onNavigate('reading-studio')}
@@ -249,6 +257,27 @@ export function HomeScreen({
             <p className="font-title text-[15px] font-semibold">Reading Studio</p>
             <p className="font-body text-[13px] text-dark-on-surface-variant">
               Full-screen dark prompter with adaptive focus guide and live pacing controls.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('live-translate')}
+            className="mt-4 text-left bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-[10px] p-5 border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors flex flex-col gap-2"
+          >
+            <div className="flex items-center justify-between">
+              <span className="material-symbols-outlined text-[22px] text-light-primary dark:text-dark-primary" aria-hidden="true">
+                translate
+              </span>
+              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Real-time
+              </span>
+            </div>
+            <p className="font-title text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+              Live translation
+            </p>
+            <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Stream speech-to-speech translation with dual live transcripts and voice mirroring.
             </p>
           </button>
 

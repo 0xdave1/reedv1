@@ -88,6 +88,14 @@ export function AppShell({ activeTab, subtitle, onNavigate, onQuickCreate, child
             </button>
             <button
               type="button"
+              onClick={() => onNavigate('live-translate')}
+              className="flex items-center gap-3 px-3 py-2 rounded-[8px] font-body text-[13px] text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface whitespace-nowrap shrink-0"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
+              <span>Live translation</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('ios-camera')}
               className="flex items-center gap-3 px-3 py-2 rounded-[8px] font-body text-[13px] text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface whitespace-nowrap shrink-0"
             >
