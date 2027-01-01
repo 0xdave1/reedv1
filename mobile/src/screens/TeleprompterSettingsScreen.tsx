@@ -30,7 +30,7 @@ interface TeleprompterSettingsScreenProps {
   onLaunchAndroidOverlay: () => void;
 }
 
-const COLOR_OPTIONS: TextColorValue[] = ['#FFFFFF', '#DCEAD9', '#F6B756'];
+const COLOR_OPTIONS: TextColorValue[] = ['#FFFFFF', '#E8E3D5', '#E3C073'];
 const COUNTDOWN_OPTIONS: CountdownSeconds[] = [0, 3, 5, 10];
 
 export function TeleprompterSettingsScreen({

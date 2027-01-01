@@ -113,7 +113,7 @@ export function AndroidFloatingScreen({
   const nextLine = lines.length > 1 ? lines[(lineIdx + 1) % lines.length] : '';
 
   return (
-    <div className="min-h-screen w-full bg-[#0C0F0D] flex items-center justify-center">
+    <div className="min-h-screen w-full bg-dark-surface-container-lowest flex items-center justify-center">
       <div className="min-h-screen w-full max-w-md relative overflow-hidden bg-dark-surface flex flex-col justify-between shadow-2xl">
         {/* Optional Real Camera Preview Background */}
         <video
@@ -297,7 +297,7 @@ export function AndroidFloatingScreen({
         {/* Honest Platform Note */}
         <footer className="relative z-10 px-5 pb-7 pt-3 flex flex-col gap-2">
           {cameraError && (
-            <p className="font-body text-[12px] text-center text-[#F6B756] bg-dark-surface/85 border border-dark-outline-variant rounded-[6px] px-3 py-2">
+            <p className="font-body text-[12px] text-center text-dark-tertiary bg-dark-surface/85 border border-dark-outline-variant rounded-[6px] px-3 py-2">
               {cameraError}
             </p>
           )}

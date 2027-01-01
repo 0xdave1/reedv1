@@ -26,8 +26,11 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
           <h1 className="font-display text-[32px] leading-[38px] font-bold tracking-[0.18em] text-light-on-surface dark:text-dark-on-surface">
             REED
           </h1>
-          <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <p className="font-label text-[13px] font-semibold tracking-[0.04em] text-light-primary dark:text-dark-primary">
             Prepare. Position. Perform.
+          </p>
+          <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Your words. Your camera. Your flow.
           </p>
         </div>
       </section>

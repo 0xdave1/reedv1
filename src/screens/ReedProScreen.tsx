@@ -146,7 +146,13 @@ export function ReedProScreen({ onNavigate, onCreateScript }: ReedProScreenProps
                               </span>
                             )}
                           </div>
-                          <p className="font-body text-[13px] leading-[19px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          <p
+                            className={`font-body text-[13px] leading-[19px] ${
+                              plan.savingsLabel
+                                ? 'font-medium text-accent-text dark:text-dark-tertiary'
+                                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                            }`}
+                          >
                             {plan.savingsLabel ?? plan.summary}
                           </p>
                         </div>

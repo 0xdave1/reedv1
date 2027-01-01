@@ -1,41 +1,42 @@
 export const colors = {
   // Brand & Accents
-  primary: '#012D1D',
+  primary: '#073B2C',
   onPrimary: '#FFFFFF',
-  primaryContainer: '#1B4332',
-  onPrimaryContainer: '#C1ECD4',
-  secondary: '#526259',
-  secondaryContainer: '#D5E7DB',
-  onSecondaryContainer: '#25342C',
-  accent: '#D97706',
+  primaryContainer: '#11523E',
+  onPrimaryContainer: '#D6EDE3',
+  secondary: '#4E5E55',
+  secondaryContainer: '#E5ECE7',
+  onSecondaryContainer: '#17221C',
+  accent: '#C49A45',
+  accentText: '#8C6A22',
   recording: '#DC2626',
   success: '#15803D',
   warning: '#B45309',
   error: '#BA1A1A',
   errorContainer: '#FFDAD6',
 
-  // Light Surfaces (Warm White)
-  surface: '#F9FAF6',
+  // Light Surfaces (Warm Ivory)
+  surface: '#F7F6F0',
   surfaceLowest: '#FFFFFF',
-  surfaceLow: '#F3F4F1',
-  surfaceContainer: '#EEEEEB',
-  surfaceHigh: '#E8E8E5',
-  surfaceHighest: '#E2E3E0',
-  onSurface: '#1A1C1A',
-  onSurfaceVariant: '#414844',
-  outline: '#717973',
-  outlineVariant: '#C1C8C2',
+  surfaceLow: '#F1F0E9',
+  surfaceContainer: '#EBEAE2',
+  surfaceHigh: '#E5E5DD',
+  surfaceHighest: '#DEDFD7',
+  onSurface: '#17221C',
+  onSurfaceVariant: '#69736C',
+  outline: '#69736C',
+  outlineVariant: '#E4E5DE',
 
   // Dark Studio Surfaces
-  darkSurface: '#121412',
-  darkSurfaceLowest: '#0C0F0D',
-  darkSurfaceContainer: '#1E201E',
-  darkSurfaceHigh: '#282A29',
-  darkPrimary: '#A5D0B9',
-  darkOnPrimary: '#0E3727',
-  darkOnSurface: '#E2E3E0',
-  darkOnSurfaceVariant: '#C1C8C2',
-  darkOutlineVariant: '#414844',
+  darkSurface: '#101714',
+  darkSurfaceLowest: '#0B110E',
+  darkSurfaceContainer: '#18231D',
+  darkSurfaceHigh: '#202C26',
+  darkPrimary: '#A8D4C2',
+  darkOnPrimary: '#073B2C',
+  darkOnSurface: '#F7F6F0',
+  darkOnSurfaceVariant: '#B4BDB7',
+  darkOutlineVariant: '#2E3B34',
 } as const;
 
 export const spacing = {
@@ -58,7 +59,7 @@ export const radii = {
 
 export const shadows = {
   subtle: {
-    shadowColor: '#012D1D',
+    shadowColor: '#073B2C',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,

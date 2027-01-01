@@ -12,7 +12,7 @@ export type RootRoute =
 export type SpeedPresetId = 'slow' | 'normal' | 'fast' | 'custom';
 export type TextAlignment = 'left' | 'center' | 'right';
 export type FontWeightValue = '400' | '500' | '600' | '700';
-export type TextColorValue = '#FFFFFF' | '#DCEAD9' | '#F6B756';
+export type TextColorValue = '#FFFFFF' | '#E8E3D5' | '#E3C073';
 export type CountdownSeconds = 0 | 3 | 5 | 10;
 
 export const SPEED_PRESETS: ReadonlyArray<{

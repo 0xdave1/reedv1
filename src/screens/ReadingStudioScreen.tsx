@@ -16,8 +16,8 @@ type StudioState = 'ready' | 'countdown' | 'playing' | 'paused' | 'completed';
 
 const TEXT_COLOR_CLASS: Record<StudioSettings['textColor'], string> = {
   white: 'text-dark-on-surface',
-  cream: 'text-[#DCEAD9]',
-  amber: 'text-[#F6B756]',
+  cream: 'text-[#E8E3D5]',
+  amber: 'text-dark-tertiary',
 };
 
 export function ReadingStudioScreen({

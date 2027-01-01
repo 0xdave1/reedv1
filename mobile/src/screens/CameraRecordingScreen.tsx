@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xl,
-    backgroundColor: '#161A17',
+    backgroundColor: colors.darkSurface,
   },
   fallbackCard: {
     backgroundColor: colors.darkSurfaceContainer,

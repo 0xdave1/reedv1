@@ -3,9 +3,9 @@ import type { ReedFloatSize } from '../types/desktop';
 import { FLOAT_SIZE_PRESETS, clampFloatSize } from '../hooks/useFloatWindowSize';
 
 const TEXT_COLORS: Record<StudioSettings['textColor'], string> = {
-  white: '#F9FAF6',
-  cream: '#F5EEDB',
-  amber: '#F3C878',
+  white: '#F7F6F0',
+  cream: '#E8E3D5',
+  amber: '#E3C073',
 };
 
 const STYLES = `
@@ -17,8 +17,8 @@ const STYLES = `
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #121412;
-    color: #F9FAF6;
+    background: #101714;
+    color: #F7F6F0;
     font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     user-select: none;
   }
@@ -28,7 +28,7 @@ const STYLES = `
     display: flex;
     flex-direction: column;
     position: relative;
-    background: rgba(18, 20, 18, var(--bg-alpha));
+    background: rgba(16, 23, 20, var(--bg-alpha));
   }
   .toolbar {
     height: 40px;
@@ -37,8 +37,8 @@ const STYLES = `
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    border-bottom: 1px solid rgba(249, 250, 246, 0.12);
-    background: rgba(23, 26, 23, calc(0.28 + var(--bg-alpha) * 0.72));
+    border-bottom: 1px solid rgba(247, 246, 240, 0.12);
+    background: rgba(20, 29, 24, calc(0.28 + var(--bg-alpha) * 0.72));
     flex-shrink: 0;
   }
   .brand {
@@ -51,7 +51,7 @@ const STYLES = `
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #A5D0B9;
+    background: #C49A45;
     flex-shrink: 0;
   }
   .title {
@@ -78,7 +78,7 @@ const STYLES = `
     appearance: none;
     border: 1px solid rgba(249, 250, 246, 0.18);
     background: rgba(249, 250, 246, 0.06);
-    color: #F9FAF6;
+    color: #F7F6F0;
     border-radius: 5px;
     height: 25px;
     min-width: 24px;
@@ -91,17 +91,17 @@ const STYLES = `
     align-items: center;
     justify-content: center;
   }
-  button:hover { background: rgba(249, 250, 246, 0.16); }
+  button:hover { background: rgba(247, 246, 240, 0.16); }
   button.primary {
-    background: #A5D0B9;
-    color: #122119;
-    border-color: #A5D0B9;
+    background: #A8D4C2;
+    color: #073B2C;
+    border-color: #A8D4C2;
     padding: 0 8px;
   }
   button.active {
-    border-color: #A5D0B9;
-    color: #A5D0B9;
-    background: rgba(165, 208, 185, 0.14);
+    border-color: #A8D4C2;
+    color: #A8D4C2;
+    background: rgba(168, 212, 194, 0.14);
   }
   .viewport {
     position: relative;
@@ -150,7 +150,7 @@ const STYLES = `
     justify-content: center;
     font-size: 72px;
     font-weight: 700;
-    color: #A5D0B9;
+    color: #A8D4C2;
     background: rgba(18, 20, 18, 0.72);
     pointer-events: none;
     z-index: 5;
@@ -191,7 +191,7 @@ const STYLES = `
   }
   input[type="range"] {
     width: 78px;
-    accent-color: #A5D0B9;
+    accent-color: #A8D4C2;
     cursor: pointer;
   }
   .bg-checker {
@@ -398,7 +398,7 @@ export function mountDocumentPipPrompter(
     opacitySlider.value = String(clamped);
     opacityLabel.textContent = `Bg ${clamped}%`;
     // Dim the reading backing subtly to preview transparency clearly inside browser PiP
-    shell.style.background = `rgba(18, 20, 18, ${alpha.toFixed(2)})`;
+    shell.style.background = `rgba(16, 23, 20, ${alpha.toFixed(2)})`;
     checker.style.opacity = clamped < 95 ? '1' : '0';
   };
 

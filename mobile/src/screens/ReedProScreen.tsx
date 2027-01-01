@@ -111,7 +111,12 @@ export function ReedProScreen({ onClose }: ReedProScreenProps) {
                   <View style={styles.planHeader}>
                     <View style={styles.planCopy}>
                       <Text style={styles.planName}>{plan.name}</Text>
-                      <Text style={styles.planSub}>
+                      <Text
+                        style={[
+                          styles.planSub,
+                          plan.savingsLabel ? styles.planSavings : undefined,
+                        ]}
+                      >
                         {plan.savingsLabel ?? plan.summary}
                       </Text>
                       {plan.effectiveMonthlyLabel && (
@@ -264,6 +269,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     color: colors.onSurfaceVariant,
+  },
+  planSavings: {
+    color: colors.accentText,
+    fontWeight: '600',
   },
   planEquiv: {
     fontSize: 12,

@@ -7,8 +7,9 @@
     <style>
       :root {
         --bg-alpha: 0.85;
-        --text-color: #f9faf6;
-        --accent: #a5d0b9;
+        --text-color: #f7f6f0;
+        --accent: #a8d4c2;
+        --gold: #c49a45;
       }
 
       * {
@@ -35,8 +36,8 @@
         display: flex;
         flex-direction: column;
         border-radius: 12px;
-        background: rgba(18, 20, 18, var(--bg-alpha));
-        border: 1px solid rgba(165, 208, 185, 0.24);
+        background: rgba(16, 23, 20, var(--bg-alpha));
+        border: 1px solid rgba(168, 212, 194, 0.24);
         overflow: hidden;
       }
 
@@ -47,7 +48,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 6px;
-        border-bottom: 1px solid rgba(249, 250, 246, 0.1);
+        border-bottom: 1px solid rgba(247, 246, 240, 0.1);
         -webkit-app-region: drag;
         flex-shrink: 0;
         transition: opacity 0.18s ease;
@@ -68,7 +69,7 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: var(--accent);
+        background: var(--gold);
         flex-shrink: 0;
       }
 
@@ -100,7 +101,7 @@
         appearance: none;
         border: 1px solid rgba(249, 250, 246, 0.16);
         background: rgba(249, 250, 246, 0.06);
-        color: #f9faf6;
+        color: #f7f6f0;
         border-radius: 5px;
         height: 25px;
         min-width: 24px;
@@ -116,20 +117,20 @@
       }
 
       button:hover {
-        background: rgba(249, 250, 246, 0.16);
+        background: rgba(247, 246, 240, 0.16);
       }
 
       button.primary {
-        background: #a5d0b9;
-        color: #122119;
-        border-color: #a5d0b9;
+        background: #a8d4c2;
+        color: #073b2c;
+        border-color: #a8d4c2;
         padding: 0 8px;
       }
 
       button.active {
-        border-color: #a5d0b9;
-        color: #a5d0b9;
-        background: rgba(165, 208, 185, 0.14);
+        border-color: #a8d4c2;
+        color: #a8d4c2;
+        background: rgba(168, 212, 194, 0.14);
       }
 
       .viewport {
@@ -244,7 +245,7 @@
 
       input[type="range"] {
         width: 78px;
-        accent-color: #a5d0b9;
+        accent-color: #a8d4c2;
         cursor: pointer;
       }
 
@@ -349,9 +350,9 @@
         const opacityLabel = document.getElementById('opacityLabel');
 
         const TEXT_COLORS = {
-          white: '#F9FAF6',
-          cream: '#F5EEDB',
-          amber: '#F3C878',
+          white: '#F7F6F0',
+          cream: '#E8E3D5',
+          amber: '#E3C073',
         };
 
         let state = {

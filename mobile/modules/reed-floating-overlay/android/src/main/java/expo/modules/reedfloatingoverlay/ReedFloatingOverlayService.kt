@@ -180,7 +180,7 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
 
     val wpmText = TextView(this).apply {
       text = "${currentWpm} WPM"
-      setTextColor(Color.parseColor("#A5D0B9"))
+      setTextColor(Color.parseColor("#A8D4C2"))
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
       typeface = Typeface.MONOSPACE
       layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -189,7 +189,7 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
 
     val closeBtn = TextView(this).apply {
       text = "✕"
-      setTextColor(Color.parseColor("#E2E3E0"))
+      setTextColor(Color.parseColor("#F7F6F0"))
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
       setPadding(dp(10), dp(2), dp(10), dp(2))
       setOnClickListener { stopSelf() }
@@ -252,12 +252,12 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
 
     val playBtn = TextView(this).apply {
       text = "Play"
-      setTextColor(Color.parseColor("#0E3727"))
+      setTextColor(Color.parseColor("#073B2C"))
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
       typeface = Typeface.DEFAULT_BOLD
       setPadding(dp(14), dp(6), dp(14), dp(6))
       background = GradientDrawable().apply {
-        setColor(Color.parseColor("#A5D0B9"))
+        setColor(Color.parseColor("#A8D4C2"))
         cornerRadius = dp(4).toFloat()
       }
       setOnClickListener { setPlaying(!isPlaying) }
@@ -266,7 +266,7 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
 
     val restartBtn = TextView(this).apply {
       text = "Restart"
-      setTextColor(Color.parseColor("#C1C8C2"))
+      setTextColor(Color.parseColor("#B4BDB7"))
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
       setPadding(dp(12), dp(6), dp(12), dp(6))
       setOnClickListener {
@@ -282,7 +282,7 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
 
     val resizeHandle = TextView(this).apply {
       text = "⤢"
-      setTextColor(Color.parseColor("#C1C8C2"))
+      setTextColor(Color.parseColor("#B4BDB7"))
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
       setPadding(dp(10), dp(2), dp(6), dp(2))
     }
@@ -369,9 +369,9 @@ class ReedFloatingOverlayService : Service(), Choreographer.FrameCallback {
   private fun makeRoundedBackground(opacity: Float): GradientDrawable {
     val alpha = (opacity.coerceIn(0.25f, 0.96f) * 255).toInt()
     return GradientDrawable().apply {
-      setColor(Color.argb(alpha, 18, 20, 18))
+      setColor(Color.argb(alpha, 16, 23, 20))
       cornerRadius = dp(12).toFloat()
-      setStroke(dp(1), Color.argb(180, 65, 72, 68))
+      setStroke(dp(1), Color.argb(190, 46, 59, 52))
     }
   }
 

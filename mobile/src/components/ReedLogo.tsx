@@ -24,9 +24,9 @@ export function ReedLogo({ size = 'md', withDot = false }: ReedLogoProps) {
       ]}
     >
       <Svg width={svgSize} height={svgSize} viewBox="0 0 32 32" fill="none">
-        <Rect x="6" y="7" width="20" height="3" rx="1" fill="#FFFFFF" />
-        <Rect x="6" y="14.5" width="14" height="3" rx="1" fill="#C1ECD4" />
-        <Rect x="6" y="22" width="18" height="3" rx="1" fill="#FFFFFF" />
+        <Rect x="6" y="7" width="20" height="3" rx="1" fill="#F7F6F0" />
+        <Rect x="6" y="14.5" width="14" height="3" rx="1" fill="#D6EDE3" />
+        <Rect x="6" y="22" width="18" height="3" rx="1" fill="#F7F6F0" />
         {withDot && <Circle cx="24.5" cy="16" r="2.2" fill={colors.accent} />}
       </Svg>
     </View>

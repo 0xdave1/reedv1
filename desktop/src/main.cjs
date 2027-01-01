@@ -259,7 +259,7 @@ function createMainWindow(url) {
     height: 800,
     minWidth: 900,
     minHeight: 620,
-    backgroundColor: '#F9FAF6',
+    backgroundColor: '#F7F6F0',
     title: 'REED',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',

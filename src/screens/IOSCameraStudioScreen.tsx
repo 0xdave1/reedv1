@@ -180,7 +180,7 @@ export function IOSCameraStudioScreen({
   const hasStream = camState === 'ready' || camState === 'recording';
 
   return (
-    <div className="min-h-screen w-full bg-[#0C0F0D] flex items-center justify-center">
+    <div className="min-h-screen w-full bg-dark-surface-container-lowest flex items-center justify-center">
       <div className="min-h-screen w-full max-w-md relative overflow-hidden bg-dark-surface flex flex-col justify-between shadow-2xl">
         {/* Live Camera Feed */}
         <video

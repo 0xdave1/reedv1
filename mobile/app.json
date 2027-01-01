@@ -9,7 +9,7 @@
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash-icon.png",
-      "backgroundColor": "#F9FAF6",
+      "backgroundColor": "#F7F6F0",
       "resizeMode": "contain"
     },
     "ios": {
@@ -27,7 +27,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1A3C2F"
+        "backgroundColor": "#073B2C"
       },
       "permissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
