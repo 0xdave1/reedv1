@@ -10,6 +10,7 @@ export type ScreenId =
   | 'ios-camera'
   | 'live-translate'
   | 'recording-review'
+  | 'pro'
   | 'settings';
 
 export type TextAlignment = 'left' | 'center' | 'right';

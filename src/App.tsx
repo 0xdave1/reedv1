@@ -17,6 +17,7 @@ import { AndroidFloatingScreen } from './screens/AndroidFloatingScreen';
 import { IOSCameraStudioScreen } from './screens/IOSCameraStudioScreen';
 import { RecordingReviewScreen } from './screens/RecordingReviewScreen';
 import { LiveTranslationScreen } from './screens/LiveTranslationScreen';
+import { ReedProScreen } from './screens/ReedProScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
 
@@ -202,6 +203,15 @@ export default function App() {
           onNavigate={navigate}
           onCreateScript={handleCreateScript}
           onSaveTranslationAsScript={handleSaveTranslationAsScript}
+        />
+      );
+      break;
+
+    case 'pro':
+      content = (
+        <ReedProScreen
+          onNavigate={navigate}
+          onCreateScript={handleCreateScript}
         />
       );
       break;

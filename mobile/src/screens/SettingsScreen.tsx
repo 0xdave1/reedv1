@@ -37,6 +37,23 @@ export function SettingsScreen({
         <Text style={styles.heading}>Settings</Text>
 
         <View style={styles.group}>
+          <Text style={styles.groupTitle}>Subscription</Text>
+          <View style={styles.card}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onNavigate('pro')}
+              style={styles.row}
+            >
+              <View style={{ flex: 1, paddingRight: spacing.md }}>
+                <Text style={styles.label}>REED Pro</Text>
+                <Text style={styles.value}>₦3,000/month or ₦25,000/year</Text>
+              </View>
+              <Text style={styles.link}>View plans</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.group}>
           <Text style={styles.groupTitle}>Reading preferences</Text>
           <View style={styles.card}>
             <View style={styles.row}>

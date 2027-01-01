@@ -16,6 +16,7 @@ import {
   ScriptLibraryScreen,
 } from './src/screens/ScriptStudioScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { ReedProScreen } from './src/screens/ReedProScreen';
 import { TeleprompterSettingsScreen } from './src/screens/TeleprompterSettingsScreen';
 import { useReedStore } from './src/store/useReedStore';
 import { colors } from './src/theme/tokens';
@@ -171,6 +172,10 @@ export default function App() {
           onRecordingComplete={store.setLastTake}
           onClose={() => setRoute('home')}
         />
+      )}
+
+      {route === 'pro' && (
+        <ReedProScreen onClose={() => setRoute('settings')} />
       )}
 
       {route === 'settings' && (

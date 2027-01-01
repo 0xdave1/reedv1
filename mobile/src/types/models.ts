@@ -6,6 +6,7 @@ export type RootRoute =
   | 'teleprompter-settings'
   | 'reading'
   | 'camera'
+  | 'pro'
   | 'settings';
 
 export type SpeedPresetId = 'slow' | 'normal' | 'fast' | 'custom';

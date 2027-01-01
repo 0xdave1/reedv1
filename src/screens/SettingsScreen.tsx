@@ -148,6 +148,30 @@ export function SettingsScreen({
           </div>
         </section>
 
+        {/* REED Pro */}
+        <section className="flex flex-col gap-2">
+          <h2 className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Subscription
+          </h2>
+          <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px] px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <p className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                REED Pro
+              </p>
+              <p className="font-body text-[12px] leading-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Unlimited floating teleprompter usage, unlimited saved scripts, and all available Pro features. ₦3,000/month or ₦25,000/year.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('pro')}
+              className="min-h-[40px] px-4 py-2 rounded-[4px] bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-[13px] font-semibold hover:bg-light-primary-container dark:hover:bg-dark-on-primary-container shrink-0 whitespace-nowrap"
+            >
+              View plans
+            </button>
+          </div>
+        </section>
+
         {/* Desktop & App */}
         <section className="flex flex-col gap-2">
           <h2 className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">

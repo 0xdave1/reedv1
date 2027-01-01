@@ -149,6 +149,14 @@ export function AppShell({ activeTab, subtitle, onNavigate, onQuickCreate, child
           <PWAInstallButton variant="sidebar" />
           <button
             type="button"
+            onClick={() => onNavigate('pro')}
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-[4px] border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary hover:bg-light-secondary-container/60 dark:hover:bg-dark-primary-container/40 font-label text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">workspace_premium</span>
+            <span>REED Pro</span>
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate('onboarding')}
             className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-[4px] text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface font-body text-[12px] transition-colors whitespace-nowrap shrink-0"
           >
